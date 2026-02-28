@@ -91,124 +91,154 @@
         }
     </style>
 </head>
-<body class="flex h-screen bg-[#1e1e1e] overflow-hidden text-gray-800">
+<body class="flex flex-col h-screen bg-[#1e1e1e] overflow-hidden text-gray-800">
 
-    <!-- Sidebar -->
-    <aside id="sidebar" class="w-80 bg-[#252526] border-r border-[#333] flex flex-col shadow-sm z-10 shrink-0 text-gray-300">
-        <div class="p-6 border-b border-[#333]">
-            <h1 class="text-xl font-bold text-gray-100 tracking-wide font-serif">论文排版神器</h1>
-            <p class="text-xs text-gray-400 mt-1">IDE 模式 × 智能引注</p>
-        </div>
-        
-        <div class="p-5 border-b border-[#333] space-y-4">
-            <div>
-                <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">排版格式</label>
-                <select id="format-selector" onchange="renderPreview()" class="w-full bg-[#3c3c3c] border border-[#555] text-sm text-gray-200 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block p-2.5 outline-none transition">
-                    <option value="cn">中文国标 (GB/T 7714)</option>
-                    <option value="apa">APA 7th Edition</option>
-                    <option value="mla">MLA 9th Edition</option>
-                </select>
+    <div class="flex flex-1 overflow-hidden">
+        <!-- Left Sidebar -->
+        <aside id="sidebar" class="w-72 bg-[#252526] border-r border-[#333] flex flex-col shadow-sm z-10 shrink-0 text-gray-300">
+            <div class="p-6 border-b border-[#333]">
+                <h1 class="text-xl font-bold text-gray-100 tracking-wide font-serif">论文排版 IDE</h1>
+                <p class="text-xs text-gray-400 mt-1">Markdown × AI × 终端</p>
             </div>
             
-            <label class="flex items-center space-x-2 text-sm text-gray-400 cursor-pointer hover:text-gray-200 transition">
-                <input type="checkbox" id="indent-toggle" checked onchange="renderPreview()" class="rounded text-indigo-500 w-4 h-4 cursor-pointer bg-[#3c3c3c] border-[#555]">
-                <span>正文首行缩进 2 字符</span>
-            </label>
-        </div>
-
-        <div class="p-5 border-b border-[#333] flex gap-2">
-            <button onclick="window.print()" class="flex-1 bg-[#3c3c3c] border border-[#555] text-gray-200 hover:bg-[#4a4a4a] font-medium text-sm py-2.5 rounded-lg transition shadow-sm">🖨️ 打印 / PDF</button>
-            <button onclick="exportWord()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm py-2.5 rounded-lg transition shadow-sm">📝 导出 Word</button>
-        </div>
-
-        <div class="flex-1 overflow-y-auto p-5 flex flex-col dark-scrollbar space-y-6">
-            
-            <!-- TOC Section -->
-            <div class="flex flex-col">
-                <div class="flex justify-between items-center mb-3">
-                    <h3 class="text-sm font-bold text-gray-200">📑 大纲导航</h3>
-                </div>
-                <div id="toc-list" class="space-y-0.5 overflow-y-auto max-h-48 dark-scrollbar pr-2 border-l-2 border-[#444] pl-2">
-                    <div class="text-xs text-gray-500 py-1">暂无标题</div>
-                </div>
-            </div>
-
-            <!-- AI Section -->
-            <div class="flex flex-col border-t border-[#333] pt-6">
-                <div class="flex justify-between items-center mb-3">
-                    <h3 class="text-sm font-bold text-gray-200">🤖 AI 写作助手</h3>
-                    <button onclick="document.getElementById('ai-modal').classList.remove('hidden')" class="text-gray-400 hover:text-indigo-400 transition" title="设置 AI 模型">⚙️</button>
-                </div>
-                <div class="flex gap-2 mb-2">
-                    <select id="ai-action" class="flex-1 bg-[#3c3c3c] border border-[#555] text-gray-200 text-xs rounded-lg p-2 outline-none focus:ring-2 focus:ring-indigo-500 transition">
-                        <option value="polish">✨ 润色选中/全文</option>
-                        <option value="translate">🌐 翻译选中/全文</option>
-                        <option value="continue">✍️ 智能续写</option>
-                        <option value="summarize">📝 提取摘要</option>
+            <div class="p-5 border-b border-[#333] space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">排版格式</label>
+                    <select id="format-selector" onchange="renderPreview()" class="w-full bg-[#3c3c3c] border border-[#555] text-sm text-gray-200 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block p-2.5 outline-none transition">
+                        <option value="cn">中文国标 (GB/T 7714)</option>
+                        <option value="apa">APA 7th Edition</option>
+                        <option value="mla">MLA 9th Edition</option>
                     </select>
-                    <button id="ai-btn" onclick="runAI()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs transition font-medium shadow-sm">执行</button>
                 </div>
-                <div class="relative group">
-                    <textarea id="ai-output" class="w-full bg-[#1e1e1e] border border-[#444] text-gray-300 rounded-lg p-2 text-xs h-28 resize-none focus:border-indigo-500 outline-none transition dark-scrollbar" placeholder="选中文字进行局部修改，未选中则AI自动处理【全文】。" readonly></textarea>
-                    <div class="absolute bottom-2 right-2 flex gap-1 hidden" id="ai-actions-btn">
-                        <button onclick="replaceWithAI()" class="bg-[#3c3c3c] border border-[#555] text-gray-200 px-2 py-1 rounded text-[10px] hover:bg-[#4a4a4a] shadow-sm transition">替换</button>
-                        <button onclick="insertFromAI()" class="bg-indigo-600 text-white px-2 py-1 rounded text-[10px] hover:bg-indigo-700 shadow-sm transition">插入</button>
+                
+                <label class="flex items-center space-x-2 text-sm text-gray-400 cursor-pointer hover:text-gray-200 transition">
+                    <input type="checkbox" id="indent-toggle" checked onchange="renderPreview()" class="rounded text-indigo-500 w-4 h-4 cursor-pointer bg-[#3c3c3c] border-[#555]">
+                    <span>正文首行缩进 2 字符</span>
+                </label>
+            </div>
+
+            <div class="p-5 border-b border-[#333] flex gap-2">
+                <button onclick="window.print()" class="flex-1 bg-[#3c3c3c] border border-[#555] text-gray-200 hover:bg-[#4a4a4a] font-medium text-sm py-2.5 rounded-lg transition shadow-sm">🖨️ 打印 PDF</button>
+                <button onclick="exportWord()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm py-2.5 rounded-lg transition shadow-sm">📝 导出 Word</button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-5 flex flex-col dark-scrollbar space-y-6">
+                
+                <!-- TOC Section -->
+                <div class="flex flex-col">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="text-sm font-bold text-gray-200">📑 大纲导航</h3>
+                    </div>
+                    <div id="toc-list" class="space-y-0.5 overflow-y-auto max-h-60 dark-scrollbar pr-2 border-l-2 border-[#444] pl-2">
+                        <div class="text-xs text-gray-500 py-1">暂无标题</div>
+                    </div>
+                </div>
+
+                <!-- Ref Section -->
+                <div class="flex flex-col flex-1 border-t border-[#333] pt-6">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="text-sm font-bold text-gray-200">📚 参考文献库</h3>
+                        <span id="ref-count" class="bg-indigo-900/50 text-indigo-300 font-bold py-0.5 px-2.5 rounded-full text-xs">0</span>
+                    </div>
+                    
+                    <div class="flex gap-2 mb-2">
+                        <input type="text" id="doi-input" class="flex-1 bg-[#1e1e1e] border border-[#444] text-gray-300 rounded-lg p-2 text-sm focus:border-indigo-500 outline-none transition" placeholder="输入 DOI">
+                        <button onclick="addRefByDoi()" id="doi-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-lg text-sm transition font-medium">添加</button>
+                    </div>
+                    <div class="text-right mb-4">
+                        <button onclick="document.getElementById('manual-modal').classList.remove('hidden')" class="text-xs text-indigo-400 hover:underline">手动添加文献</button>
+                    </div>
+                    
+                    <div id="ref-list" class="space-y-3">
+                        <!-- Ref items rendered here -->
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 flex overflow-hidden">
+            <!-- Editor -->
+            <div id="editor-pane" class="w-1/2 flex flex-col bg-[#1e1e1e] border-r border-[#333] relative">
+                <div class="h-10 bg-[#252526] border-b border-[#333] flex justify-between items-center px-4 absolute top-0 w-full z-10 no-print shadow-sm">
+                    <div class="flex items-center gap-2">
+                        <span class="text-[11px] font-bold text-gray-500 uppercase tracking-widest mr-2">Markdown Editor</span>
+                        <button onclick="insertText('**加粗**')" class="text-gray-400 hover:text-indigo-400 hover:bg-[#333] px-2 py-1 rounded text-xs transition" title="加粗"><b>B</b></button>
+                        <button onclick="insertText('*斜体*')" class="text-gray-400 hover:text-indigo-400 hover:bg-[#333] px-2 py-1 rounded text-xs transition font-serif italic" title="斜体">I</button>
+                        <button onclick="insertText('$$公式$$')" class="text-gray-400 hover:text-indigo-400 hover:bg-[#333] px-2 py-1 rounded text-xs transition" title="公式">∑</button>
+                        <button onclick="insertText('[^1]')" class="text-gray-400 hover:text-indigo-400 hover:bg-[#333] px-2 py-1 rounded text-xs transition" title="脚注">注</button>
+                        <button onclick="insertText('\n\n---\n\n')" class="text-gray-400 hover:text-indigo-400 hover:bg-[#333] px-2 py-1 rounded text-xs transition" title="插入分页符">📄 分页</button>
+                    </div>
+                    <button onclick="loadTemplate()" class="text-[11px] font-medium text-indigo-300 hover:text-indigo-200 bg-indigo-900/30 px-2 py-1 rounded transition border border-indigo-800/50">载入高级示例</button>
+                </div>
+                <textarea id="markdown-editor" onscroll="syncScroll('editor-pane')" oninput="renderPreview()" class="flex-1 w-full pt-14 pb-12 px-10 text-[14px] bg-[#1e1e1e] text-[#d4d4d4] font-mono leading-relaxed resize-none focus:outline-none dark-scrollbar" placeholder="在这里输入内容，支持 Markdown..."></textarea>
+            </div>
+
+            <!-- Preview -->
+            <div id="preview-pane" class="w-1/2 flex flex-col bg-[#f3f4f6] relative">
+                <div class="h-10 bg-[#f3f4f6]/90 backdrop-blur border-b border-gray-300 flex justify-between items-center px-4 absolute top-0 w-full z-10 no-print">
+                    <span class="text-[11px] font-bold text-gray-500 uppercase tracking-widest">Real-time Preview</span>
+                </div>
+                <div id="preview-scroll" onscroll="syncScroll('preview-scroll')" class="flex-1 overflow-y-auto pt-14 pb-12 px-8 custom-scrollbar">
+                    <div id="paper-page" class="bg-white shadow-xl rounded-sm w-full max-w-[800px] mx-auto p-[10%] paper-page indent-p transition-all">
+                        <!-- HTML Output -->
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Right AI Sidebar (Chat) -->
+        <aside id="ai-sidebar" class="w-80 bg-[#252526] border-l border-[#333] flex flex-col shadow-sm z-10 shrink-0 text-gray-300">
+            <div class="h-10 border-b border-[#333] flex justify-between items-center px-4 shrink-0 bg-[#252526]">
+                <h3 class="text-xs font-bold text-gray-200 uppercase tracking-widest">🤖 Cascade AI</h3>
+                <button onclick="document.getElementById('ai-modal').classList.remove('hidden')" class="text-gray-400 hover:text-indigo-400 transition" title="设置 AI 模型">⚙️</button>
+            </div>
+            
+            <div id="chat-history" class="flex-1 overflow-y-auto p-4 flex flex-col gap-4 dark-scrollbar text-[13px]">
+                <div class="flex flex-col gap-1">
+                    <div class="text-xs text-gray-500 font-bold">Cascade</div>
+                    <div class="bg-[#3c3c3c] text-gray-200 p-3 rounded-lg rounded-tl-none border border-[#444] shadow-sm leading-relaxed">
+                        你好！我是你的学术排版 AI 助手。你可以让我：
+                        <ul class="list-disc pl-4 mt-2 space-y-1 text-gray-300">
+                            <li>润色或翻译选中的文本</li>
+                            <li>帮你续写逻辑或提取摘要</li>
+                            <li>对整篇文档进行结构调整</li>
+                        </ul>
                     </div>
                 </div>
             </div>
 
-            <!-- Ref Section -->
-            <div class="flex flex-col flex-1 border-t border-[#333] pt-6">
-                <div class="flex justify-between items-center mb-3">
-                    <h3 class="text-sm font-bold text-gray-200">📚 参考文献库</h3>
-                    <span id="ref-count" class="bg-indigo-900/50 text-indigo-300 font-bold py-0.5 px-2.5 rounded-full text-xs">0</span>
-                </div>
-                
-                <div class="flex gap-2 mb-2">
-                    <input type="text" id="doi-input" class="flex-1 bg-[#1e1e1e] border border-[#444] text-gray-300 rounded-lg p-2 text-sm focus:border-indigo-500 outline-none transition" placeholder="输入 DOI快速拉取">
-                    <button onclick="addRefByDoi()" id="doi-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-lg text-sm transition font-medium">添加</button>
-                </div>
-                <div class="text-right mb-4">
-                    <button onclick="document.getElementById('manual-modal').classList.remove('hidden')" class="text-xs text-indigo-400 hover:underline">手动添加文献</button>
-                </div>
-                
-                <div id="ref-list" class="space-y-3">
-                    <!-- Ref items rendered here -->
+            <div class="p-4 border-t border-[#333] bg-[#1e1e1e] shrink-0">
+                <div class="relative rounded-lg bg-[#2d2d2d] border border-[#444] focus-within:border-indigo-500 transition-colors p-1 flex flex-col">
+                    <textarea id="chat-input" class="w-full bg-transparent text-gray-200 text-[13px] resize-none focus:outline-none p-2 min-h-[60px] dark-scrollbar" placeholder="Ask anything (Ctrl+L)... 例如：'帮我润色一下选中的段落'" onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); sendChatMessage();}"></textarea>
+                    <div class="flex justify-between items-center px-2 pb-1">
+                        <div class="text-[10px] text-gray-500">Press Enter to send</div>
+                        <button onclick="sendChatMessage()" id="chat-send-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white rounded p-1.5 transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                        </button>
+                    </div>
                 </div>
             </div>
-        </div>
-    </aside>
+        </aside>
+    </div>
 
-    <!-- Main Content -->
-    <main class="flex-1 flex overflow-hidden">
-        <!-- Editor -->
-        <div id="editor-pane" class="w-1/2 flex flex-col bg-[#1e1e1e] border-r border-[#333] relative">
-            <div class="h-12 bg-[#252526] border-b border-[#333] flex justify-between items-center px-4 absolute top-0 w-full z-10 no-print shadow-sm">
-                <div class="flex items-center gap-3">
-                    <span class="text-xs font-bold text-gray-400 uppercase tracking-widest mr-2">✍️ Markdown Editor</span>
-                    <button onclick="insertText('**加粗**')" class="text-gray-400 hover:text-indigo-400 hover:bg-[#333] px-2 py-1 rounded text-sm transition" title="加粗"><b>B</b></button>
-                    <button onclick="insertText('*斜体*')" class="text-gray-400 hover:text-indigo-400 hover:bg-[#333] px-2 py-1 rounded text-sm transition font-serif italic" title="斜体">I</button>
-                    <button onclick="insertText('$$公式$$')" class="text-gray-400 hover:text-indigo-400 hover:bg-[#333] px-2 py-1 rounded text-sm transition" title="公式">∑</button>
-                    <button onclick="insertText('[^1]')" class="text-gray-400 hover:text-indigo-400 hover:bg-[#333] px-2 py-1 rounded text-sm transition" title="脚注">注</button>
-                    <button onclick="insertText('\n\n---\n\n')" class="text-gray-400 hover:text-indigo-400 hover:bg-[#333] px-2 py-1 rounded text-sm transition" title="插入分页符">📄 分页</button>
-                </div>
-                <button onclick="loadTemplate()" class="text-xs font-medium text-indigo-300 hover:text-indigo-200 bg-indigo-900/30 px-2 py-1 rounded transition border border-indigo-800/50">载入高级示例</button>
-            </div>
-            <textarea id="markdown-editor" onscroll="syncScroll('editor-pane')" oninput="renderPreview()" class="flex-1 w-full pt-16 pb-12 px-10 text-[15px] bg-[#1e1e1e] text-[#d4d4d4] font-mono leading-relaxed resize-none focus:outline-none dark-scrollbar" placeholder="在这里输入内容，支持 Markdown..."></textarea>
+    <!-- Bottom Terminal -->
+    <footer id="terminal-pane" class="h-48 bg-[#1e1e1e] border-t border-[#333] flex flex-col shrink-0 text-gray-300 relative z-20">
+        <div class="h-8 border-b border-[#333] flex items-center px-4 bg-[#252526] gap-4">
+            <span class="text-[11px] font-bold text-gray-200 uppercase cursor-pointer border-b-2 border-indigo-500 h-full flex items-center">终端</span>
+            <span class="text-[11px] font-bold text-gray-500 uppercase cursor-pointer hover:text-gray-300 h-full flex items-center">输出</span>
+            <div class="flex-1"></div>
+            <button onclick="toggleTerminal()" class="text-gray-400 hover:text-gray-200 text-xs">▼</button>
         </div>
-
-        <!-- Preview -->
-        <div id="preview-pane" class="w-1/2 flex flex-col bg-[#f3f4f6] relative">
-            <div class="h-12 bg-[#f3f4f6]/80 backdrop-blur border-b border-gray-200 flex justify-between items-center px-4 absolute top-0 w-full z-10 no-print">
-                <span class="text-xs font-bold text-gray-400 uppercase tracking-widest">👁️ Real-time Preview</span>
-            </div>
-            <div id="preview-scroll" onscroll="syncScroll('preview-scroll')" class="flex-1 overflow-y-auto pt-20 pb-12 px-8 custom-scrollbar">
-                <div id="paper-page" class="bg-white shadow-xl rounded-sm w-full max-w-[800px] mx-auto p-[10%] paper-page indent-p transition-all">
-                    <!-- HTML Output -->
-                </div>
-            </div>
+        <div id="terminal-output" class="flex-1 overflow-y-auto p-3 font-mono text-[12px] leading-relaxed dark-scrollbar space-y-1">
+            <div class="text-green-400">➜ Paper Formatter IDE initialized successfully.</div>
+            <div class="text-blue-400">Ready for markdown editing and AI generation.</div>
         </div>
-    </main>
+        <div class="h-8 border-t border-[#333] flex items-center px-3 bg-[#1e1e1e]">
+            <span class="text-green-400 font-bold mr-2">PS D:\paper\></span>
+            <input type="text" id="terminal-input" class="flex-1 bg-transparent border-none outline-none text-[12px] font-mono text-gray-300" placeholder="Type a command..." onkeydown="if(event.key==='Enter') executeCommand(this.value)">
+        </div>
+    </footer>
 
     <!-- Manual Add Modal -->
     <div id="manual-modal" class="hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center">
@@ -308,6 +338,56 @@
         renderPreview();
     }
 
+    // Terminal Logic
+    let isTerminalOpen = true;
+    function toggleTerminal() {
+        const term = document.getElementById('terminal-pane');
+        const btn = term.querySelector('button');
+        if (isTerminalOpen) {
+            term.style.height = '32px';
+            btn.innerText = '▲';
+            isTerminalOpen = false;
+        } else {
+            term.style.height = '12rem'; // h-48
+            btn.innerText = '▼';
+            isTerminalOpen = true;
+        }
+    }
+
+    function appendTerminal(text, type = 'normal') {
+        const out = document.getElementById('terminal-output');
+        const div = document.createElement('div');
+        if (type === 'error') div.className = 'text-red-400';
+        else if (type === 'success') div.className = 'text-green-400';
+        else if (type === 'system') div.className = 'text-yellow-400';
+        else div.className = 'text-gray-300';
+        
+        div.innerText = `[${new Date().toLocaleTimeString()}] ${text}`;
+        out.appendChild(div);
+        out.scrollTop = out.scrollHeight;
+    }
+
+    function executeCommand(cmd) {
+        if (!cmd.trim()) return;
+        const input = document.getElementById('terminal-input');
+        appendTerminal(`> ${cmd}`, 'normal');
+        input.value = '';
+        
+        const args = cmd.trim().split(' ');
+        const mainCmd = args[0].toLowerCase();
+        
+        if (mainCmd === 'clear' || mainCmd === 'cls') {
+            document.getElementById('terminal-output').innerHTML = '';
+        } else if (mainCmd === 'export') {
+            appendTerminal('Executing Word export...', 'system');
+            exportWord();
+        } else if (mainCmd === 'help') {
+            appendTerminal('Available commands: clear, export, help', 'system');
+        } else {
+            appendTerminal(`Command not found: ${mainCmd}`, 'error');
+        }
+    }
+
     // Scroll sync logic
     let isSyncingLeft = false;
     let isSyncingRight = false;
@@ -361,47 +441,69 @@
         if (k) document.getElementById('ai-key').value = k;
     }
 
-    // AI API Call
-    async function runAI() {
+    // AI Chat API Call
+    let chatMessages = [{"role": "system", "content": "You are Cascade, a helpful academic assistant and editor. You help users write, polish, and format their markdown papers."}];
+    
+    function appendChatMessage(role, content) {
+        const history = document.getElementById('chat-history');
+        const div = document.createElement('div');
+        div.className = 'flex flex-col gap-1';
+        
+        if (role === 'user') {
+            div.innerHTML = `
+                <div class="text-xs text-indigo-400 font-bold self-end">You</div>
+                <div class="bg-indigo-900/40 text-gray-200 p-3 rounded-lg rounded-tr-none border border-indigo-800/50 shadow-sm leading-relaxed self-end whitespace-pre-wrap">${content}</div>
+            `;
+        } else {
+            div.innerHTML = `
+                <div class="text-xs text-gray-500 font-bold">Cascade</div>
+                <div class="bg-[#3c3c3c] text-gray-200 p-3 rounded-lg rounded-tl-none border border-[#444] shadow-sm leading-relaxed whitespace-pre-wrap ai-response-content">${content}</div>
+                <div class="flex gap-2 mt-1">
+                    <button onclick="applyAiToEditor(this)" class="text-[10px] text-gray-400 hover:text-indigo-400 transition bg-[#2d2d2d] px-2 py-0.5 rounded border border-[#444]">应用到编辑器</button>
+                </div>
+            `;
+        }
+        
+        history.appendChild(div);
+        history.scrollTop = history.scrollHeight;
+    }
+
+    async function sendChatMessage() {
+        const input = document.getElementById('chat-input');
+        const msg = input.value.trim();
+        if (!msg) return;
+
         const key = document.getElementById('ai-key').value;
         const endpoint = document.getElementById('ai-endpoint').value;
         const model = document.getElementById('ai-model').value;
 
         if (!key) {
             document.getElementById('ai-modal').classList.remove('hidden');
+            appendTerminal('Error: API Key not configured for AI Chat.', 'error');
             return showToast('⚠️ 请先配置 API Key');
         }
 
+        // Add user message to UI and history
+        input.value = '';
+        appendChatMessage('user', msg);
+        appendTerminal(`Sending chat request...`, 'system');
+
+        // Prepare context
         const editor = document.getElementById('markdown-editor');
-        let targetText = editor.value.substring(editor.selectionStart, editor.selectionEnd);
-        let isFullText = false;
+        const selection = editor.value.substring(editor.selectionStart, editor.selectionEnd);
+        let contextMsg = msg;
         
-        if (!targetText) {
-            targetText = editor.value;
-            isFullText = true;
-            if(!targetText) return showToast('⚠️ 编辑器内容为空');
+        if (selection) {
+            contextMsg = `Context (User selected text):\n\`\`\`markdown\n${selection}\n\`\`\`\n\nTask: ${msg}\n\nPlease only output the modified markdown text directly, without any wrapping markdown blocks or explanations, so it can be easily applied.`;
+        } else {
+            contextMsg = `Context (Full document):\n\`\`\`markdown\n${editor.value}\n\`\`\`\n\nTask: ${msg}\n\nPlease only output the modified markdown text directly, without any wrapping markdown blocks or explanations.`;
         }
 
-        const action = document.getElementById('ai-action').value;
-        let prompt = "";
-        const scopeStr = isFullText ? "【整篇文档】" : "【选中文本】";
-        
-        if (action === 'polish') prompt = `你是一个顶级的学术论文编辑。请对以下${scopeStr}进行深度润色，使其符合顶级学术期刊的标准，要求语言精炼、逻辑严密、学术性强。只返回润色后的Markdown文本，不要有任何多余的解释：\n\n` + targetText;
-        else if (action === 'translate') prompt = `你是一个学术翻译专家。请将以下${scopeStr}进行中英互译，使用地道的学术表达并保留原始Markdown格式。只返回翻译结果，不要多余解释：\n\n` + targetText;
-        else if (action === 'continue') prompt = `你是一个相关领域的博士生。请根据以下提供的论文内容，推测其逻辑并续写一段（大约200字）。请保持学术风格和上下文连贯。只返回续写的内容：\n\n` + targetText;
-        else if (action === 'summarize') prompt = `请用极度简练的学术语言，将以下${scopeStr}概括成一段不超过150字的摘要：\n\n` + targetText;
+        chatMessages.push({"role": "user", "content": contextMsg});
 
-        const btn = document.getElementById('ai-btn');
-        const outBox = document.getElementById('ai-output');
-        const actionsBtn = document.getElementById('ai-actions-btn');
-        
-        btn.innerText = '思考中...';
+        const btn = document.getElementById('chat-send-btn');
         btn.disabled = true;
-        outBox.value = 'AI 正在处理...';
-        actionsBtn.classList.add('hidden');
-
-        // Store target scope for replace action
-        outBox.dataset.isFullText = isFullText;
+        btn.classList.add('opacity-50');
 
         try {
             const res = await fetch(endpoint, {
@@ -412,11 +514,8 @@
                 },
                 body: JSON.stringify({
                     model: model,
-                    messages: [
-                        {"role": "system", "content": "You are a helpful academic assistant."},
-                        {"role": "user", "content": prompt}
-                    ],
-                    temperature: 0.5
+                    messages: chatMessages,
+                    temperature: 0.7
                 })
             });
 
@@ -425,59 +524,55 @@
             }
 
             const data = await res.json();
-            const reply = data.choices[0].message.content.trim();
-            outBox.value = reply;
-            actionsBtn.classList.remove('hidden');
+            let reply = data.choices[0].message.content.trim();
+            
+            // Clean up possible markdown code block wrappers from LLM
+            if(reply.startsWith('```markdown')) reply = reply.replace('```markdown\n', '');
+            if(reply.startsWith('```')) reply = reply.replace('```\n', '');
+            if(reply.endsWith('```')) reply = reply.slice(0, -3).trim();
+
+            chatMessages.push({"role": "assistant", "content": reply});
+            appendChatMessage('assistant', reply);
+            appendTerminal('AI request completed.', 'success');
+
         } catch (e) {
             console.error(e);
-            outBox.value = `❌ 请求失败：\n${e.message}\n请检查 API Endpoint 或 Key 是否正确，以及网络连通性。`;
+            appendTerminal(`AI Error: ${e.message}`, 'error');
+            appendChatMessage('assistant', `❌ 请求失败：${e.message}`);
+            // Remove the last user message from history array so they can retry
+            chatMessages.pop();
         } finally {
-            btn.innerText = '执行';
             btn.disabled = false;
+            btn.classList.remove('opacity-50');
         }
     }
 
-    function replaceWithAI() {
+    function applyAiToEditor(btnElem) {
+        const content = btnElem.parentElement.previousElementSibling.innerText;
         const ed = document.getElementById('markdown-editor');
-        const outBox = document.getElementById('ai-output');
-        const aiText = outBox.value;
-        const isFullText = outBox.dataset.isFullText === 'true';
-
-        if (isFullText) {
-            ed.value = aiText;
-        } else {
-            const start = ed.selectionStart;
-            const end = ed.selectionEnd;
-            if (start === end) return showToast('⚠️ 请在编辑器中保持文本被选中以替换局部，或者让AI处理全文');
-            
-            const text = ed.value;
-            ed.value = text.substring(0, start) + aiText + text.substring(end);
-            ed.selectionStart = start;
-            ed.selectionEnd = start + aiText.length;
-        }
-        
-        ed.focus();
-        renderPreview();
-        showToast(isFullText ? '✅ 全文已替换' : '✅ 选中部分已替换');
-        document.getElementById('ai-actions-btn').classList.add('hidden');
-        outBox.value = '';
-    }
-
-    function insertFromAI() {
-        const ed = document.getElementById('markdown-editor');
+        const start = ed.selectionStart;
         const end = ed.selectionEnd;
-        const aiText = '\n\n' + document.getElementById('ai-output').value;
         
-        const text = ed.value;
-        ed.value = text.substring(0, end) + aiText + text.substring(end);
+        if (start !== end) {
+            // Replace selection
+            const text = ed.value;
+            ed.value = text.substring(0, start) + content + text.substring(end);
+            ed.selectionStart = start;
+            ed.selectionEnd = start + content.length;
+            appendTerminal('Applied AI response to selected text.', 'system');
+        } else {
+            // Replace all
+            ed.value = content;
+            appendTerminal('Applied AI response to full document.', 'system');
+        }
         
-        ed.selectionStart = ed.selectionEnd = end + aiText.length;
         ed.focus();
         renderPreview();
-        showToast('✅ 已插入');
-        document.getElementById('ai-actions-btn').classList.add('hidden');
-        document.getElementById('ai-output').value = '';
+        showToast('✅ 已应用修改');
     }
+
+    // AI API Call (Old version, removed in favor of chat)
+    // removed legacy runAI() and replaceWithAI() ...
 
     // Markdown & Reference Render
     function renderPreview() {
