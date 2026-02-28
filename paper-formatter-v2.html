@@ -12,9 +12,23 @@
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
     <script src="https://unpkg.com/html-docx-js@0.3.1/dist/html-docx.js"></script>
+    
+    <!-- ToastUI Editor (WYSIWYG Markdown Editor) -->
+    <link rel="stylesheet" href="https://uicdn.toast.com/editor/latest/toastui-editor.min.css" />
+    <link rel="stylesheet" href="https://uicdn.toast.com/editor/latest/theme/toastui-editor-dark.min.css" />
+    <script src="https://uicdn.toast.com/editor/latest/toastui-editor-all.min.js"></script>
+
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Noto Sans SC', sans-serif; }
+        
+        /* Custom UI */
+        .cursor-copy { cursor: pointer; }
+        .cursor-copy:hover { opacity: 0.8; }
+        
+        /* MathJax Adjustments */
+        .katex-display { margin: 1em 0; overflow-x: auto; overflow-y: hidden; }
+        
         .paper-page { 
             font-family: 'Noto Serif SC', serif; 
             color: #1a1a1a;
@@ -162,16 +176,19 @@
             <div id="editor-pane" class="w-1/2 flex flex-col bg-[#1e1e1e] border-r border-[#333] relative">
                 <div class="h-10 bg-[#252526] border-b border-[#333] flex justify-between items-center px-4 absolute top-0 w-full z-10 no-print shadow-sm">
                     <div class="flex items-center gap-2">
-                        <span class="text-[11px] font-bold text-gray-500 uppercase tracking-widest mr-2">Markdown Editor</span>
-                        <button onclick="insertText('**加粗**')" class="text-gray-400 hover:text-indigo-400 hover:bg-[#333] px-2 py-1 rounded text-xs transition" title="加粗"><b>B</b></button>
-                        <button onclick="insertText('*斜体*')" class="text-gray-400 hover:text-indigo-400 hover:bg-[#333] px-2 py-1 rounded text-xs transition font-serif italic" title="斜体">I</button>
-                        <button onclick="insertText('$$公式$$')" class="text-gray-400 hover:text-indigo-400 hover:bg-[#333] px-2 py-1 rounded text-xs transition" title="公式">∑</button>
-                        <button onclick="insertText('[^1]')" class="text-gray-400 hover:text-indigo-400 hover:bg-[#333] px-2 py-1 rounded text-xs transition" title="脚注">注</button>
+                        <span class="text-[11px] font-bold text-gray-500 uppercase tracking-widest mr-2">WYSIWYG Editor</span>
+                        <button onclick="insertText('$$公式$$')" class="text-gray-400 hover:text-indigo-400 hover:bg-[#333] px-2 py-1 rounded text-xs transition" title="插入行内公式">∑</button>
+                        <button onclick="insertText('[^1]')" class="text-gray-400 hover:text-indigo-400 hover:bg-[#333] px-2 py-1 rounded text-xs transition" title="插入脚注">注</button>
                         <button onclick="insertText('\n\n---\n\n')" class="text-gray-400 hover:text-indigo-400 hover:bg-[#333] px-2 py-1 rounded text-xs transition" title="插入分页符">📄 分页</button>
                     </div>
-                    <button onclick="loadTemplate()" class="text-[11px] font-medium text-indigo-300 hover:text-indigo-200 bg-indigo-900/30 px-2 py-1 rounded transition border border-indigo-800/50">载入高级示例</button>
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleEditorMode()" id="mode-toggle-btn" class="text-[10px] bg-[#3c3c3c] hover:bg-[#4a4a4a] text-gray-200 px-2 py-1 rounded transition border border-[#555]">切换 Markdown 模式</button>
+                        <button onclick="loadTemplate()" class="text-[11px] font-medium text-indigo-300 hover:text-indigo-200 bg-indigo-900/30 px-2 py-1 rounded transition border border-indigo-800/50">载入高级示例</button>
+                    </div>
                 </div>
-                <textarea id="markdown-editor" onscroll="syncScroll('editor-pane')" oninput="renderPreview()" class="flex-1 w-full pt-14 pb-12 px-10 text-[14px] bg-[#1e1e1e] text-[#d4d4d4] font-mono leading-relaxed resize-none focus:outline-none dark-scrollbar" placeholder="在这里输入内容，支持 Markdown..."></textarea>
+                <div class="flex-1 w-full pt-10 bg-[#1e1e1e] overflow-hidden" id="toast-editor-container"></div>
+                <!-- 隐藏的原始textarea，用于保持部分向下兼容 -->
+                <textarea id="markdown-editor" class="hidden"></textarea>
             </div>
 
             <!-- Preview -->
@@ -299,18 +316,70 @@
     <div id="toast" class="fixed bottom-6 right-6 bg-gray-900 text-white px-4 py-3 rounded-lg shadow-lg text-sm transition-all transform translate-y-20 opacity-0 z-50"></div>
 
 <script>
-    // State
     let refList = [];
-    
-    // Init
-    window.onload = () => {
-        loadState();
-        if(!document.getElementById('markdown-editor').value) {
+    let editorInstance = null; // ToastUI Editor instance
+
+    // Initialize Editor and Local Storage
+    window.onload = function() {
+        const savedRefs = localStorage.getItem('paper-refs');
+        if (savedRefs) {
+            refList = JSON.parse(savedRefs);
+            renderSidebar();
+        }
+        
+        loadAISettings();
+        
+        // Init ToastUI Editor
+        const Editor = toastui.Editor;
+        editorInstance = new Editor({
+            el: document.getElementById('toast-editor-container'),
+            height: '100%',
+            initialEditType: 'wysiwyg',
+            previewStyle: 'vertical',
+            theme: 'dark',
+            language: 'zh-CN',
+            hideModeSwitch: true, // We build our own toggle
+            toolbarItems: [
+                ['heading', 'bold', 'italic', 'strike'],
+                ['hr', 'quote'],
+                ['ul', 'ol', 'task', 'indent', 'outdent'],
+                ['table', 'link']
+            ],
+            events: {
+                change: () => {
+                    // Sync content to hidden textarea for compatibility with old logic
+                    document.getElementById('markdown-editor').value = editorInstance.getMarkdown();
+                    renderPreview();
+                }
+            }
+        });
+        
+        const savedMd = localStorage.getItem('paper-md');
+        if (savedMd) {
+            editorInstance.setMarkdown(savedMd);
+            document.getElementById('markdown-editor').value = savedMd;
+            renderPreview();
+        } else {
             loadTemplate();
         }
-        renderSidebar();
-        renderPreview();
+        
+        appendTerminal('Paper Formatter IDE initialized successfully.', 'success');
     };
+
+    function toggleEditorMode() {
+        const btn = document.getElementById('mode-toggle-btn');
+        const currentMode = editorInstance.isWysiwygMode() ? 'wysiwyg' : 'markdown';
+        
+        if (currentMode === 'wysiwyg') {
+            editorInstance.changeMode('markdown');
+            btn.innerText = '切换 WYSIWYG 模式';
+            appendTerminal('Switched editor to Markdown mode.', 'system');
+        } else {
+            editorInstance.changeMode('wysiwyg');
+            btn.innerText = '切换 Markdown 模式';
+            appendTerminal('Switched editor to WYSIWYG mode.', 'system');
+        }
+    }
 
     function showToast(msg) {
         const t = document.getElementById('toast');
@@ -322,20 +391,9 @@
     }
 
     function insertText(str) {
-        const ed = document.getElementById('markdown-editor');
-        const start = ed.selectionStart;
-        const end = ed.selectionEnd;
-        const text = ed.value;
-        ed.value = text.substring(0, start) + str + text.substring(end);
-        
-        // Select inner content for replacement if possible
-        if (str === '**加粗**') { ed.selectionStart = start + 2; ed.selectionEnd = start + 4; }
-        else if (str === '*斜体*') { ed.selectionStart = start + 1; ed.selectionEnd = start + 3; }
-        else if (str === '$$公式$$') { ed.selectionStart = start + 2; ed.selectionEnd = start + 4; }
-        else { ed.selectionStart = ed.selectionEnd = start + str.length; }
-        
-        ed.focus();
-        renderPreview();
+        if (!editorInstance) return;
+        editorInstance.insertText(str);
+        appendTerminal(`Inserted: ${str}`, 'system');
     }
 
     // Terminal Logic
@@ -489,14 +547,16 @@
         appendTerminal(`Sending chat request...`, 'system');
 
         // Prepare context
-        const editor = document.getElementById('markdown-editor');
-        const selection = editor.value.substring(editor.selectionStart, editor.selectionEnd);
         let contextMsg = msg;
+        let selection = '';
         
-        if (selection) {
-            contextMsg = `Context (User selected text):\n\`\`\`markdown\n${selection}\n\`\`\`\n\nTask: ${msg}\n\nPlease only output the modified markdown text directly, without any wrapping markdown blocks or explanations, so it can be easily applied.`;
-        } else {
-            contextMsg = `Context (Full document):\n\`\`\`markdown\n${editor.value}\n\`\`\`\n\nTask: ${msg}\n\nPlease only output the modified markdown text directly, without any wrapping markdown blocks or explanations.`;
+        if (editorInstance) {
+            const mdContent = editorInstance.getMarkdown();
+            // In WYSIWYG mode or Markdown mode, we currently send the full document for context if we can't easily get the selection
+            // For simplicity, we just send full document by default unless they select something in MD mode
+            // ToastUI doesn't have a simple getSelection() for both modes that returns markdown reliably without writing a custom plugin.
+            
+            contextMsg = `Context (Full document):\n\`\`\`markdown\n${mdContent}\n\`\`\`\n\nTask: ${msg}\n\nPlease only output the modified markdown text directly, without any wrapping markdown blocks or explanations.`;
         }
 
         chatMessages.push({"role": "user", "content": contextMsg});
@@ -549,24 +609,13 @@
 
     function applyAiToEditor(btnElem) {
         const content = btnElem.parentElement.previousElementSibling.innerText;
-        const ed = document.getElementById('markdown-editor');
-        const start = ed.selectionStart;
-        const end = ed.selectionEnd;
         
-        if (start !== end) {
-            // Replace selection
-            const text = ed.value;
-            ed.value = text.substring(0, start) + content + text.substring(end);
-            ed.selectionStart = start;
-            ed.selectionEnd = start + content.length;
-            appendTerminal('Applied AI response to selected text.', 'system');
-        } else {
-            // Replace all
-            ed.value = content;
+        if (editorInstance) {
+            editorInstance.setMarkdown(content);
+            document.getElementById('markdown-editor').value = content;
             appendTerminal('Applied AI response to full document.', 'system');
         }
         
-        ed.focus();
         renderPreview();
         showToast('✅ 已应用修改');
     }
