@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>论文排版与引注神器 V2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked-footnote/dist/index.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+    <script src="https://unpkg.com/html-docx-js@0.3.1/dist/html-docx.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans SC', sans-serif; }
+        .paper-page { 
+            font-family: 'Noto Serif SC', serif; 
+            color: #1a1a1a;
+            /* A4 size ratio roughly */
+            min-height: 1122px; 
+        }
+        
+        /* Markdown Typography */
+        .paper-page h1 { font-size: 2.2em; font-weight: 700; text-align: center; margin: 1.5em 0 1.5em; line-height: 1.4; }
+        .paper-page h2 { 
+            font-size: 1.4em; font-weight: 600; margin: 2em 0 1em; 
+            padding-bottom: 0.3em; border-bottom: 1px solid #eaeaea; 
+        }
+        .paper-page h3 { font-size: 1.1em; font-weight: 600; margin: 1.5em 0 0.8em; }
+        .paper-page p { margin-bottom: 1em; line-height: 1.8; text-align: justify; }
+        .paper-page strong { font-weight: 600; }
+        .paper-page em, .paper-page i { font-style: italic; }
+        .paper-page blockquote { border-left: 4px solid #ddd; padding-left: 1em; color: #555; margin: 1em 0; }
+        .paper-page ul { list-style-type: disc; padding-left: 2em; margin-bottom: 1em; line-height: 1.8; }
+        .paper-page ol { list-style-type: decimal; padding-left: 2em; margin-bottom: 1em; line-height: 1.8; }
+        
+        /* Paper Metadata Styling */
+        .paper-meta { text-align: center; margin-bottom: 3em; }
+        .paper-meta h1 { margin-bottom: 0.5em; }
+        .paper-author { font-size: 1.1em; margin-bottom: 0.2em; }
+        .paper-school { font-size: 0.9em; color: #555; margin-bottom: 1.5em; }
+        .paper-abstract { text-align: justify; font-size: 0.95em; line-height: 1.8; margin-bottom: 1em; padding: 0 2em; }
+        .paper-abstract strong { font-weight: 600; }
+        
+        /* Paragraph Indent feature */
+        .indent-p p { text-indent: 2em; }
+        
+        /* References styling */
+        .ref-item { font-size: 0.95em; line-height: 1.6; margin-bottom: 0.6em; display: flex; text-indent: 0;}
+        .ref-item.indent { padding-left: 2em; text-indent: -2em; display: block; }
+        .ref-num { width: 2.5em; flex-shrink: 0; font-family: 'Noto Sans SC', sans-serif; font-size: 0.9em; }
+
+        /* Footnotes */
+        .footnotes { border-top: 1px solid #eaeaea; margin-top: 2em; padding-top: 1em; font-size: 0.9em; color: #555; }
+        .footnotes ol { padding-left: 1.5em; margin-bottom: 0; }
+        .footnotes li { margin-bottom: 0.5em; }
+        .footnote-ref { text-decoration: none; color: #2563eb; vertical-align: super; font-size: 0.8em; }
+        .footnote-ref:hover { text-decoration: underline; }
+        
+        /* Outline / TOC */
+        .toc-item { display: block; font-size: 0.85em; color: #4b5563; text-decoration: none; padding: 0.3em 0; margin-bottom: 0.1em; border-radius: 4px; transition: all 0.2s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+        .toc-item:hover { color: #2563eb; background: #eff6ff; padding-left: 0.4em; }
+        .toc-level-2 { margin-left: 0; font-weight: 600; }
+        .toc-level-3 { margin-left: 1em; }
+        .toc-level-4 { margin-left: 2em; }
+
+        /* Scrollbar */
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Print */
+        @media print {
+            body { background: white; }
+            #sidebar, #editor-pane, .no-print { display: none !important; }
+            #preview-pane { width: 100% !important; padding: 0 !important; background: white !important; display: block !important; }
+            #paper-page { box-shadow: none !important; max-width: 100% !important; padding: 1cm 2cm !important; margin: 0 !important; }
+        }
+    </style>
+</head>
+<body class="flex h-screen bg-gray-50 overflow-hidden text-gray-800">
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="w-80 bg-white border-r border-gray-200 flex flex-col shadow-sm z-10 shrink-0">
+        <div class="p-6 border-b border-gray-100">
+            <h1 class="text-xl font-bold text-gray-800 tracking-wide font-serif">论文排版神器</h1>
+            <p class="text-xs text-gray-500 mt-1">沉浸式编辑 × 智能引注</p>
+        </div>
+        
+        <div class="p-5 border-b border-gray-100 space-y-4">
+            <div>
+                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">排版格式</label>
+                <select id="format-selector" onchange="renderPreview()" class="w-full bg-gray-50 border border-gray-200 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 outline-none transition">
+                    <option value="cn">中文国标 (GB/T 7714)</option>
+                    <option value="apa">APA 7th Edition</option>
+                    <option value="mla">MLA 9th Edition</option>
+                </select>
+            </div>
+            
+            <label class="flex items-center space-x-2 text-sm text-gray-600 cursor-pointer">
+                <input type="checkbox" id="indent-toggle" checked onchange="renderPreview()" class="rounded text-blue-600 w-4 h-4 cursor-pointer">
+                <span>正文首行缩进 2 字符</span>
+            </label>
+        </div>
+
+        <div class="p-5 border-b border-gray-100 flex gap-2">
+            <button onclick="window.print()" class="flex-1 bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 hover:text-black font-medium text-sm py-2.5 rounded-lg transition shadow-sm">🖨️ 打印 / PDF</button>
+            <button onclick="exportWord()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm py-2.5 rounded-lg transition shadow-sm">📝 导出 Word</button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-5 flex flex-col custom-scrollbar space-y-6">
+            
+            <!-- TOC Section -->
+            <div class="flex flex-col">
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="text-sm font-bold text-gray-700">� 大纲导航</h3>
+                </div>
+                <div id="toc-list" class="space-y-0.5 overflow-y-auto max-h-48 custom-scrollbar pr-2 border-l-2 border-gray-100 pl-2">
+                    <div class="text-xs text-gray-400 py-1">暂无标题</div>
+                </div>
+            </div>
+
+            <!-- Ref Section -->
+            <div class="flex flex-col flex-1 border-t border-gray-100 pt-6">
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="text-sm font-bold text-gray-700">� 参考文献库</h3>
+                    <span id="ref-count" class="bg-blue-50 text-blue-700 font-bold py-0.5 px-2.5 rounded-full text-xs">0</span>
+                </div>
+                
+                <div class="flex gap-2 mb-2">
+                    <input type="text" id="doi-input" class="flex-1 border border-gray-200 rounded-lg p-2 text-sm bg-gray-50 focus:bg-white focus:ring-2 focus:ring-blue-100 outline-none transition" placeholder="输入 DOI快速拉取">
+                    <button onclick="addRefByDoi()" id="doi-btn" class="bg-gray-800 hover:bg-gray-900 text-white px-3 py-2 rounded-lg text-sm transition font-medium">添加</button>
+                </div>
+                <div class="text-right mb-4">
+                    <button onclick="document.getElementById('manual-modal').classList.remove('hidden')" class="text-xs text-blue-600 hover:underline">手动添加文献</button>
+                </div>
+                
+                <div id="ref-list" class="space-y-3">
+                    <!-- Ref items rendered here -->
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex overflow-hidden">
+        <!-- Editor -->
+        <div id="editor-pane" class="w-1/2 flex flex-col bg-white border-r border-gray-200 relative">
+            <div class="h-12 bg-white/80 backdrop-blur border-b border-gray-100 flex justify-between items-center px-4 absolute top-0 w-full z-10 no-print">
+                <div class="flex items-center gap-3">
+                    <span class="text-xs font-bold text-gray-400 uppercase tracking-widest mr-2">✍️ Markdown Editor</span>
+                    <button onclick="insertText('**加粗**')" class="text-gray-500 hover:text-blue-600 hover:bg-gray-100 px-2 py-1 rounded text-sm transition" title="加粗"><b>B</b></button>
+                    <button onclick="insertText('*斜体*')" class="text-gray-500 hover:text-blue-600 hover:bg-gray-100 px-2 py-1 rounded text-sm transition font-serif italic" title="斜体">I</button>
+                    <button onclick="insertText('$$公式$$')" class="text-gray-500 hover:text-blue-600 hover:bg-gray-100 px-2 py-1 rounded text-sm transition" title="公式">∑</button>
+                    <button onclick="insertText('[^1]')" class="text-gray-500 hover:text-blue-600 hover:bg-gray-100 px-2 py-1 rounded text-sm transition" title="脚注">注</button>
+                </div>
+                <button onclick="loadTemplate()" class="text-xs font-medium text-blue-600 hover:text-blue-800 bg-blue-50 px-2 py-1 rounded transition">载入高级示例</button>
+            </div>
+            <textarea id="markdown-editor" onscroll="syncScroll('editor-pane')" oninput="renderPreview()" class="flex-1 w-full pt-16 pb-12 px-10 text-[15px] text-gray-700 leading-relaxed resize-none focus:outline-none custom-scrollbar" placeholder="在这里输入内容，支持 Markdown..."></textarea>
+        </div>
+
+        <!-- Preview -->
+        <div id="preview-pane" class="w-1/2 flex flex-col bg-[#f3f4f6] relative">
+            <div class="h-12 bg-[#f3f4f6]/80 backdrop-blur border-b border-gray-200 flex justify-between items-center px-4 absolute top-0 w-full z-10 no-print">
+                <span class="text-xs font-bold text-gray-400 uppercase tracking-widest">👁️ Real-time Preview</span>
+            </div>
+            <div id="preview-scroll" onscroll="syncScroll('preview-scroll')" class="flex-1 overflow-y-auto pt-20 pb-12 px-8 custom-scrollbar">
+                <div id="paper-page" class="bg-white shadow-xl rounded-sm w-full max-w-[800px] mx-auto p-[10%] paper-page indent-p transition-all">
+                    <!-- HTML Output -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Manual Add Modal -->
+    <div id="manual-modal" class="hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center">
+        <div class="bg-white rounded-xl p-6 w-96 shadow-2xl">
+            <h3 class="text-lg font-bold mb-4 text-gray-800">手动添加文献</h3>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs text-gray-500 mb-1">作者 (如 Smith, J. 或 张三)</label>
+                    <input id="man-author" class="w-full border border-gray-200 rounded-lg p-2 text-sm focus:ring-2 focus:ring-blue-100 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-500 mb-1">年份</label>
+                    <input id="man-year" class="w-full border border-gray-200 rounded-lg p-2 text-sm focus:ring-2 focus:ring-blue-100 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-500 mb-1">标题</label>
+                    <input id="man-title" class="w-full border border-gray-200 rounded-lg p-2 text-sm focus:ring-2 focus:ring-blue-100 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-500 mb-1">期刊/出版物名称</label>
+                    <input id="man-journal" class="w-full border border-gray-200 rounded-lg p-2 text-sm focus:ring-2 focus:ring-blue-100 outline-none">
+                </div>
+            </div>
+            <div class="mt-6 flex justify-end gap-2">
+                <button onclick="document.getElementById('manual-modal').classList.add('hidden')" class="px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-lg transition">取消</button>
+                <button onclick="saveManualRef()" class="px-4 py-2 text-sm font-medium bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition shadow-sm">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-6 right-6 bg-gray-900 text-white px-4 py-3 rounded-lg shadow-lg text-sm transition-all transform translate-y-20 opacity-0 z-50"></div>
+
+<script>
+    // State
+    let refList = [];
+    
+    // Init
+    window.onload = () => {
+        loadState();
+        if(!document.getElementById('markdown-editor').value) {
+            loadTemplate();
+        }
+        renderSidebar();
+        renderPreview();
+    };
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.innerText = msg;
+        t.classList.remove('translate-y-20', 'opacity-0');
+        setTimeout(() => {
+            t.classList.add('translate-y-20', 'opacity-0');
+        }, 3000);
+    }
+
+    function insertText(str) {
+        const ed = document.getElementById('markdown-editor');
+        const start = ed.selectionStart;
+        const end = ed.selectionEnd;
+        const text = ed.value;
+        ed.value = text.substring(0, start) + str + text.substring(end);
+        
+        // Select inner content for replacement if possible
+        if (str === '**加粗**') { ed.selectionStart = start + 2; ed.selectionEnd = start + 4; }
+        else if (str === '*斜体*') { ed.selectionStart = start + 1; ed.selectionEnd = start + 3; }
+        else if (str === '$$公式$$') { ed.selectionStart = start + 2; ed.selectionEnd = start + 4; }
+        else { ed.selectionStart = ed.selectionEnd = start + str.length; }
+        
+        ed.focus();
+        renderPreview();
+    }
+
+    // Scroll sync logic
+    let isSyncingLeft = false;
+    let isSyncingRight = false;
+    function syncScroll(source) {
+        const left = document.getElementById('markdown-editor');
+        const right = document.getElementById('preview-scroll');
+        
+        if(source === 'editor-pane') {
+            if(isSyncingRight) { isSyncingRight = false; return; }
+            isSyncingLeft = true;
+            const percentage = left.scrollTop / (left.scrollHeight - left.clientHeight);
+            right.scrollTop = percentage * (right.scrollHeight - right.clientHeight);
+        } else {
+            if(isSyncingLeft) { isSyncingLeft = false; return; }
+            isSyncingRight = true;
+            const percentage = right.scrollTop / (right.scrollHeight - right.clientHeight);
+            left.scrollTop = percentage * (left.scrollHeight - left.clientHeight);
+        }
+    }
+
+    function scrollToHeading(titleText) {
+        const paperPage = document.getElementById('paper-page');
+        const headings = paperPage.querySelectorAll('h2, h3, h4');
+        for (let h of headings) {
+            if (h.innerText.replace(/<[^>]*>?/gm, '').trim() === titleText.trim()) {
+                const right = document.getElementById('preview-scroll');
+                right.scrollTo({
+                    top: h.offsetTop - 50,
+                    behavior: 'smooth'
+                });
+                break;
+            }
+        }
+    }
+
+    // Markdown & Reference Render
+    function renderPreview() {
+        let mdRaw = document.getElementById('markdown-editor').value;
+        const format = document.getElementById('format-selector').value;
+        const indentEnabled = document.getElementById('indent-toggle').checked;
+        
+        const paperPage = document.getElementById('paper-page');
+        if (indentEnabled) paperPage.classList.add('indent-p');
+        else paperPage.classList.remove('indent-p');
+
+        // Extract Frontmatter
+        let frontmatter = null;
+        if (mdRaw.startsWith('---')) {
+            const endIdx = mdRaw.indexOf('---', 3);
+            if (endIdx > -1) {
+                const yamlStr = mdRaw.substring(3, endIdx).trim();
+                try {
+                    frontmatter = jsyaml.load(yamlStr);
+                    mdRaw = mdRaw.substring(endIdx + 3).trim();
+                } catch(e) { console.error("YAML Parse Error", e); }
+            }
+        }
+
+        // Parse references [@key]
+        const citeRegex = /\[@([\w-]+)\]/g;
+        let match;
+        let usedKeys = [];
+        while ((match = citeRegex.exec(mdRaw)) !== null) {
+            if (!usedKeys.includes(match[1])) usedKeys.push(match[1]);
+        }
+
+        // Format inline citations
+        let processedMd = mdRaw.replace(/\[@([\w-]+)\]/g, (m, key) => {
+            const index = usedKeys.indexOf(key);
+            const ref = refList.find(r => r.key === key);
+            if (!ref) return `<span style="color:red">[?${key}]</span>`;
+            
+            if (format === 'cn') {
+                return `<sup>[${index + 1}]</sup>`;
+            } else if (format === 'apa') {
+                const authorLabel = ref.authors.split(/[,;]/)[0].trim();
+                return `(${authorLabel}, ${ref.year})`;
+            } else if (format === 'mla') {
+                const authorLabel = ref.authors.split(/[,;]/)[0].trim();
+                return `(${authorLabel})`;
+            }
+            return m;
+        });
+
+        // Set up Marked options for footnotes etc
+        marked.use(markedFootnote());
+        marked.setOptions({
+            breaks: true,
+            gfm: true
+        });
+
+        let html = '';
+        
+        // Build Cover/Metadata Block
+        if (frontmatter) {
+            html += `<div class="paper-meta">`;
+            if (frontmatter.title) html += `<h1>${frontmatter.title}</h1>`;
+            if (frontmatter.author) html += `<div class="paper-author">${frontmatter.author}</div>`;
+            if (frontmatter.school) html += `<div class="paper-school">${frontmatter.school}</div>`;
+            if (frontmatter.abstract) {
+                html += `<div class="paper-abstract"><strong>${format === 'cn' ? '摘要' : 'Abstract'}: </strong>${frontmatter.abstract}</div>`;
+            }
+            if (frontmatter.keywords) {
+                let kw = Array.isArray(frontmatter.keywords) ? frontmatter.keywords.join('；') : frontmatter.keywords;
+                html += `<div class="paper-abstract"><strong>${format === 'cn' ? '关键词' : 'Keywords'}: </strong>${kw}</div>`;
+            }
+            html += `</div>`;
+        }
+
+        // Render Markdown body
+        html += marked.parse(processedMd);
+
+        // Extract TOC
+        let tocHtml = '';
+        const tokens = marked.lexer(processedMd);
+        const headings = tokens.filter(t => t.type === 'heading' && t.depth >= 2 && t.depth <= 4);
+        
+        if (headings.length > 0) {
+            headings.forEach(h => {
+                const titleText = h.text.replace(/<[^>]*>?/gm, ''); // remove html tags like formulas
+                tocHtml += `<a onclick="scrollToHeading('${titleText}')" class="toc-item toc-level-${h.depth}" title="${titleText}">${titleText}</a>`;
+            });
+        } else {
+            tocHtml = `<div class="text-xs text-gray-400 py-1">暂无标题</div>`;
+        }
+        document.getElementById('toc-list').innerHTML = tocHtml;
+
+        // Generate References Section
+        if (usedKeys.length > 0) {
+            html += `<h2 class="mt-8 mb-4 border-b border-gray-200 pb-2 text-xl font-bold">${format === 'cn' ? '参考文献' : 'References'}</h2>`;
+            html += `<div class="text-sm leading-relaxed mt-4">`;
+            
+            let refsToShow = [];
+            if (format === 'cn') {
+                refsToShow = usedKeys.map(k => refList.find(r => r.key === k)).filter(Boolean);
+            } else {
+                // APA/MLA typically alphabetical
+                refsToShow = usedKeys.map(k => refList.find(r => r.key === k)).filter(Boolean)
+                            .sort((a,b) => a.authors.localeCompare(b.authors));
+            }
+
+            refsToShow.forEach((ref, i) => {
+                let text = generateRefStr(ref, format);
+                if (format === 'cn') {
+                    html += `<div class="ref-item"><span class="ref-num">[${i + 1}]</span><span>${text}</span></div>`;
+                } else {
+                    html += `<div class="ref-item indent">${text}</div>`;
+                }
+            });
+            html += `</div>`;
+        }
+
+        paperPage.innerHTML = html;
+        
+        // Render Math equations via KaTeX
+        if(window.renderMathInElement) {
+            renderMathInElement(paperPage, {
+              delimiters: [
+                  {left: '$$', right: '$$', display: true},
+                  {left: '$', right: '$', display: false}
+              ],
+              throwOnError: false
+            });
+        }
+
+        saveState();
+    }
+
+    function generateRefStr(ref, format) {
+        let a = ref.authors.trim();
+        if (a.endsWith('.')) a = a.slice(0, -1); // 避免与后面的点重复
+        const y = ref.year || 'n.d.';
+        const t = ref.title;
+        const j = ref.journal;
+        const v = ref.volume;
+        const n = ref.issue;
+        const p = ref.pages;
+
+        if (format === 'cn') {
+            return `${a}. ${t}[J]. ${j||'出版物'}, ${y}${v ? ', '+v : ''}${n ? '('+n+')' : ''}${p ? ': '+p : ''}.`;
+        } else if (format === 'apa') {
+            return `${a} (${y}). ${t}. <i>${j||'Publication'}</i>${v ? ', <i>'+v+'</i>' : ''}${n ? '('+n+')' : ''}${p ? ', '+p : ''}. ${ref.doi ? 'https://doi.org/'+ref.doi : ''}`;
+        } else if (format === 'mla') {
+            return `${a}. "${t}." <i>${j||'Publication'}</i>${v ? ', vol. '+v : ''}${n ? ', no. '+n : ''}, ${y}${p ? ', pp. '+p : ''}.`;
+        }
+    }
+
+    // Sidebar Render
+    function renderSidebar() {
+        document.getElementById('ref-count').innerText = refList.length;
+        const list = document.getElementById('ref-list');
+        if (refList.length === 0) {
+            list.innerHTML = `<div class="text-xs text-gray-400 text-center py-4">暂无文献，通过上方搜索添加</div>`;
+            return;
+        }
+
+        list.innerHTML = refList.map((ref, idx) => `
+            <div class="p-3 bg-white border border-gray-200 rounded-lg shadow-sm hover:border-blue-300 transition group relative">
+                <div class="text-[13px] text-gray-800 font-semibold mb-1 leading-snug line-clamp-2">${ref.title}</div>
+                <div class="text-xs text-gray-500 mb-2 truncate">${ref.authors} (${ref.year})</div>
+                <div class="flex justify-between items-center mt-2 border-t border-gray-50 pt-2">
+                    <code class="text-[10px] bg-blue-50 border border-blue-100 text-blue-700 px-1.5 py-0.5 rounded cursor-copy" title="点击复制 Citation Key" onclick="navigator.clipboard.writeText('[@${ref.key}]'); showToast('已复制引注代码')">[@${ref.key}]</code>
+                    <div class="flex gap-2">
+                        <button onclick="deleteRef(${idx})" class="text-[11px] text-red-500 opacity-0 group-hover:opacity-100 transition hover:underline">删除</button>
+                        <button onclick="insertCite('[@${ref.key}]')" class="text-[11px] bg-blue-600 text-white px-2 py-1 rounded shadow-sm opacity-0 group-hover:opacity-100 transition hover:bg-blue-700">插入正文</button>
+                    </div>
+                </div>
+            </div>
+        `).reverse().join('');
+    }
+
+    function insertCite(str) {
+        const ed = document.getElementById('markdown-editor');
+        const start = ed.selectionStart;
+        const end = ed.selectionEnd;
+        const text = ed.value;
+        ed.value = text.substring(0, start) + str + text.substring(end);
+        ed.selectionStart = ed.selectionEnd = start + str.length;
+        ed.focus();
+        renderPreview();
+        showToast('✅ 成功插入引注');
+    }
+
+    function deleteRef(idx) {
+        // reverse order mapped in UI, so we need to adjust index
+        const actualIdx = refList.length - 1 - idx;
+        refList.splice(actualIdx, 1);
+        renderSidebar();
+        renderPreview();
+        saveState();
+    }
+
+    // DOI Fetch
+    async function addRefByDoi() {
+        const input = document.getElementById('doi-input');
+        const doi = input.value.trim().replace(/^https?:\/\/(dx\.)?doi\.org\//i, '').replace(/^doi:\s*/i, '');
+        if (!doi) return showToast('⚠️ 请输入有效的 DOI');
+        
+        const btn = document.getElementById('doi-btn');
+        btn.innerText = '拉取中';
+        btn.disabled = true;
+
+        try {
+            const res = await fetch(`https://api.crossref.org/works/${encodeURIComponent(doi)}`);
+            if (!res.ok) throw new Error('Network error');
+            const data = await res.json();
+            const m = data.message;
+            
+            const authors = m.author ? m.author.map(a => `${a.family}, ${a.given ? a.given[0]+'.' : ''}`).join('; ') : 'Unknown';
+            const year = m.issued?.['date-parts']?.[0]?.[0] || 'n.d.';
+            const title = m.title ? m.title[0] : 'Untitled';
+            const journal = m['container-title'] ? m['container-title'][0] : '';
+            
+            let keyBase = m.author ? m.author[0].family.toLowerCase().replace(/[^a-z]/g,'') : 'ref';
+            let key = `${keyBase}${year}`;
+            let counter = 1;
+            while (refList.some(r => r.key === key)) {
+                key = `${keyBase}${year}${String.fromCharCode(96 + counter)}`;
+                counter++;
+            }
+
+            refList.push({
+                key, doi, title, authors, year, journal, 
+                volume: m.volume||'', issue: m.issue||'', pages: m.page||''
+            });
+
+            input.value = '';
+            showToast('✅ 文献拉取成功');
+            saveState();
+            renderSidebar();
+            renderPreview();
+        } catch (e) {
+            showToast('❌ 拉取失败，请检查 DOI 是否正确。');
+        } finally {
+            btn.innerText = '添加';
+            btn.disabled = false;
+        }
+    }
+
+    // Manual Add
+    function saveManualRef() {
+        const a = document.getElementById('man-author').value;
+        const y = document.getElementById('man-year').value;
+        const t = document.getElementById('man-title').value;
+        const j = document.getElementById('man-journal').value;
+
+        if(!a || !t) return alert('作者和标题不能为空');
+
+        let keyBase = a.split(',')[0].toLowerCase().replace(/[^a-z]/g,'') || 'ref';
+        let key = `${keyBase}${y}`;
+        let counter = 1;
+        while (refList.some(r => r.key === key)) {
+            key = `${keyBase}${y}${String.fromCharCode(96 + counter)}`;
+            counter++;
+        }
+
+        refList.push({ key, authors: a, year: y, title: t, journal: j, volume: '', issue: '', pages: '', doi: '' });
+        document.getElementById('manual-modal').classList.add('hidden');
+        
+        // Clear fields
+        document.getElementById('man-author').value = '';
+        document.getElementById('man-year').value = '';
+        document.getElementById('man-title').value = '';
+        document.getElementById('man-journal').value = '';
+
+        showToast('✅ 手动添加成功');
+        saveState();
+        renderSidebar();
+        renderPreview();
+    }
+
+    // Export Word
+    function exportWord() {
+        const header = `<!DOCTYPE html><html><head><meta charset='utf-8'><title>Paper</title>
+        <style>
+            body { font-family: 'SimSun', 'Times New Roman', serif; font-size: 12pt; } 
+            h1 { text-align: center; font-size: 18pt; font-weight: bold; margin-bottom: 20pt; } 
+            h2 { font-size: 14pt; font-weight: bold; margin-top: 18pt; margin-bottom: 10pt; border-bottom: 1px solid #ccc; padding-bottom: 4pt; } 
+            h3 { font-size: 12pt; font-weight: bold; margin-top: 12pt; margin-bottom: 8pt; }
+            p { text-indent: 2em; line-height: 1.5; margin-bottom: 10pt; text-align: justify; }
+            .paper-meta { text-align: center; margin-bottom: 30pt; }
+            .paper-author { font-size: 14pt; margin-bottom: 5pt; }
+            .paper-school { font-size: 11pt; color: #555; margin-bottom: 20pt; }
+            .paper-abstract { text-align: justify; font-size: 11pt; line-height: 1.5; margin-bottom: 10pt; padding: 0 20pt; }
+            .ref-item { font-size: 11pt; line-height: 1.5; margin-bottom: 5pt; }
+            .indent { padding-left: 20pt; text-indent: -20pt; }
+        </style>
+        </head><body>`;
+        const footer = "</body></html>";
+        const content = document.getElementById('paper-page').innerHTML;
+        const html = header + content + footer;
+        
+        try {
+            const converted = htmlDocx.asBlob(html, { orientation: 'portrait', margins: { top: 1440, right: 1440, bottom: 1440, left: 1440 } });
+            const url = URL.createObjectURL(converted);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'paper_export.docx';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('✅ Word 导出成功');
+        } catch(e) {
+            console.error('Export Error:', e);
+            // Fallback for htmlDocx error
+            const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'paper_export.doc';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('⚠️ 使用备用方式导出，请在 Word 中以“网页视图”或允许转换打开');
+        }
+    }
+
+    // State Management
+    function saveState() {
+        localStorage.setItem('paper-formatter-v2-md', document.getElementById('markdown-editor').value);
+        localStorage.setItem('paper-formatter-v2-refs', JSON.stringify(refList));
+        localStorage.setItem('paper-formatter-v2-format', document.getElementById('format-selector').value);
+    }
+
+    function loadState() {
+        const md = localStorage.getItem('paper-formatter-v2-md');
+        const refs = localStorage.getItem('paper-formatter-v2-refs');
+        const format = localStorage.getItem('paper-formatter-v2-format');
+        
+        if (md) document.getElementById('markdown-editor').value = md;
+        if (refs) {
+            try { refList = JSON.parse(refs); } catch(e){}
+        }
+        if (format) document.getElementById('format-selector').value = format;
+    }
+
+    // Template
+    function loadTemplate() {
+        if(refList.length === 0) {
+            refList.push({ key: 'vaswani2017', authors: 'Vaswani, A.; Shazeer, N.', year: '2017', title: 'Attention is all you need', journal: 'Advances in neural information processing systems', volume: '30', issue: '', pages: '', doi: '' });
+            refList.push({ key: 'smith2023', authors: 'Smith, J.', year: '2023', title: 'Next-gen Academic Writing', journal: 'Journal of Software', volume: '12', issue: '4', pages: '1-10', doi: '10.1000/xyz' });
+            renderSidebar();
+        }
+        document.getElementById('markdown-editor').value = `---
+title: 基于大语言模型的智能排版系统研究
+author: 张三，李四
+school: 华盛大学计算机学院
+abstract: 随着人工智能技术的飞速发展，大语言模型在自然语言处理领域取得了突破性进展。本文提出了一种全新的沉浸式论文排版范式，不仅简化了格式调整的繁琐步骤，还通过智能引注管理提升了学术写作的效率。实验表明，该系统能显著减少排版时间，提升了使用者的沉浸感与专注度。
+keywords: [排版系统, Markdown, 引注管理, 沉浸式体验]
+---
+
+## 1. 引言
+传统的文档编辑软件在处理复杂学术格式时往往显得臃肿且低效，尤其在参考文献的交叉引用和排版上消耗了大量时间 [@vaswani2017]。为了解决这一问题，我们将所见即所得的体验与纯文本编辑相结合，开发了本排版系统[^1]。
+
+[^1]: 这里是一个脚注测试，说明本系统的创新点。
+
+### 1.1 研究背景
+在早期的研究中，研究人员通常依赖于 LaTeX 或 Word 进行排版。引入注意力机制的公式如下：
+
+$$
+\\text{Attention}(Q, K, V) = \\text{softmax}\\left(\\frac{QK^T}{\\sqrt{d_k}}\\right)V
+$$
+
+这里是一个行内公式测试：著名的质能方程是 $E=mc^2$。
+
+## 2. 系统设计与实现
+本系统采用完全基于浏览器的架构，利用 Markdown 解析引擎，实现了实时预览与毫秒级更新 [@smith2023]。
+`;
+        renderPreview();
+        showToast('✅ 已载入高级示例模板');
+    }
+</script>
+</body>
+</html>
