@@ -13,35 +13,19 @@
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
     <script src="https://unpkg.com/html-docx-js@0.3.1/dist/html-docx.js"></script>
     
-    <!-- ToastUI Editor (WYSIWYG Markdown Editor) -->
     <link rel="stylesheet" href="https://uicdn.toast.com/editor/latest/toastui-editor.min.css" />
     <link rel="stylesheet" href="https://uicdn.toast.com/editor/latest/theme/toastui-editor-dark.min.css" />
     <script src="https://uicdn.toast.com/editor/latest/toastui-editor-all.min.js"></script>
 
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Noto Sans SC', sans-serif; }
-        
-        /* Custom UI */
+        body { font-family: 'Noto Sans SC', sans-serif; transition: background-color 0.25s, color 0.25s; }
         .cursor-copy { cursor: pointer; }
         .cursor-copy:hover { opacity: 0.8; }
-        
-        /* MathJax Adjustments */
         .katex-display { margin: 1em 0; overflow-x: auto; overflow-y: hidden; }
-        
-        .paper-page { 
-            font-family: 'Noto Serif SC', serif; 
-            color: #1a1a1a;
-            /* A4 size ratio roughly */
-            min-height: 1122px; 
-        }
-        
-        /* Markdown Typography */
+        .paper-page { font-family: 'Noto Serif SC', serif; color: #1a1a1a; min-height: 1122px; }
         .paper-page h1 { font-size: 2.2em; font-weight: 700; text-align: center; margin: 1.5em 0 1.5em; line-height: 1.4; }
-        .paper-page h2 { 
-            font-size: 1.4em; font-weight: 600; margin: 2em 0 1em; 
-            padding-bottom: 0.3em; border-bottom: 1px solid #eaeaea; 
-        }
+        .paper-page h2 { font-size: 1.4em; font-weight: 600; margin: 2em 0 1em; padding-bottom: 0.3em; border-bottom: 1px solid #eaeaea; }
         .paper-page h3 { font-size: 1.1em; font-weight: 600; margin: 1.5em 0 0.8em; }
         .paper-page p { margin-bottom: 1em; line-height: 1.8; text-align: justify; }
         .paper-page strong { font-weight: 600; }
@@ -49,66 +33,163 @@
         .paper-page blockquote { border-left: 4px solid #ddd; padding-left: 1em; color: #555; margin: 1em 0; }
         .paper-page ul { list-style-type: disc; padding-left: 2em; margin-bottom: 1em; line-height: 1.8; }
         .paper-page ol { list-style-type: decimal; padding-left: 2em; margin-bottom: 1em; line-height: 1.8; }
-        
-        /* Paper Metadata Styling */
         .paper-meta { text-align: center; margin-bottom: 3em; }
         .paper-meta h1 { margin-bottom: 0.5em; }
         .paper-author { font-size: 1.1em; margin-bottom: 0.2em; }
         .paper-school { font-size: 0.9em; color: #555; margin-bottom: 1.5em; }
         .paper-abstract { text-align: justify; font-size: 0.95em; line-height: 1.8; margin-bottom: 1em; padding: 0 2em; }
         .paper-abstract strong { font-weight: 600; }
-        
-        /* Paragraph Indent feature */
         .indent-p p { text-indent: 2em; }
-        
-        /* References styling */
         .ref-item { font-size: 0.95em; line-height: 1.6; margin-bottom: 0.6em; display: flex; text-indent: 0;}
         .ref-item.indent { padding-left: 2em; text-indent: -2em; display: block; }
         .ref-num { width: 2.5em; flex-shrink: 0; font-family: 'Noto Sans SC', sans-serif; font-size: 0.9em; }
-
-        /* Footnotes */
         .footnotes { border-top: 1px solid #eaeaea; margin-top: 2em; padding-top: 1em; font-size: 0.9em; color: #555; }
         .footnotes ol { padding-left: 1.5em; margin-bottom: 0; }
         .footnotes li { margin-bottom: 0.5em; }
         .footnote-ref { text-decoration: none; color: #2563eb; vertical-align: super; font-size: 0.8em; }
         .footnote-ref:hover { text-decoration: underline; }
-        
-        /* Outline / TOC */
         .toc-item { display: block; font-size: 0.85em; color: #4b5563; text-decoration: none; padding: 0.3em 0; margin-bottom: 0.1em; border-radius: 4px; transition: all 0.2s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
         .toc-item:hover { color: #2563eb; background: #eff6ff; padding-left: 0.4em; }
         .toc-level-2 { margin-left: 0; font-weight: 600; }
         .toc-level-3 { margin-left: 1em; }
         .toc-level-4 { margin-left: 2em; }
-
-        /* Page Break (HR) */
         .paper-page hr { border: 0; border-top: 2px dashed #cbd5e1; margin: 2em 0; break-after: page; page-break-after: always; }
         .paper-page hr::after { content: '✂ PAGE BREAK ✂'; display: block; text-align: center; color: #94a3b8; font-size: 0.8em; margin-top: -0.7em; background: white; width: 120px; margin-left: auto; margin-right: auto; }
-
-        /* Scrollbar */
         .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-
-        /* Dark Scrollbar for IDE */
         .dark-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
         .dark-scrollbar::-webkit-scrollbar-track { background: transparent; }
         .dark-scrollbar::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 4px; }
         .dark-scrollbar::-webkit-scrollbar-thumb:hover { background: #6b7280; }
 
-        /* Print */
+        .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+        .mobile-toolbar, .mobile-overlay { display: none; }
+        .rules-card { border-top: 1px solid #333; padding-top: 16px; }
+        .rules-item { font-size: 11px; line-height: 1.4; border-radius: 6px; padding: 6px 8px; margin-bottom: 6px; }
+        .rules-item.pass { color: #86efac; background: rgba(22, 101, 52, 0.35); border: 1px solid rgba(34, 197, 94, 0.35); }
+        .rules-item.warn { color: #facc15; background: rgba(113, 63, 18, 0.35); border: 1px solid rgba(234, 179, 8, 0.35); }
+        .rules-item.error { color: #fca5a5; background: rgba(127, 29, 29, 0.35); border: 1px solid rgba(239, 68, 68, 0.35); }
+        .inline-cite-chip { font-size: 10px; padding: 2px 6px; border-radius: 999px; border: 1px solid #334155; background: #0f172a; color: #cbd5e1; white-space: nowrap; max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
+        .cite-link { cursor: pointer; color: inherit; text-decoration: none; border-bottom: 1px dashed rgba(37,99,235,0.4); }
+        .cite-link:hover { color: #2563eb; }
+
+        .ref-card-dark { background: #2d2d2d !important; border-color: #444 !important; }
+        .ref-card-dark .text-gray-800 { color: #e5e7eb !important; }
+        .ref-card-dark .text-gray-500 { color: #9ca3af !important; }
+        .ref-card-dark .border-gray-50 { border-color: #444 !important; }
+        .ref-card-dark .bg-blue-50 { background: rgba(59,130,246,0.15) !important; }
+        .ref-card-dark .border-blue-100 { border-color: rgba(59,130,246,0.3) !important; }
+
+        .save-indicator { font-size: 10px; padding: 2px 8px; border-radius: 999px; transition: all 0.3s; }
+        .save-indicator.saved { color: #86efac; background: rgba(22,101,52,0.3); }
+        .save-indicator.dirty { color: #facc15; background: rgba(113,63,18,0.3); }
+
+        body.theme-light { background: #f0f2f5 !important; color: #1f2937 !important; }
+        body.theme-light #sidebar { background: #ffffff !important; border-color: #e2e5ea !important; color: #374151 !important; }
+        body.theme-light #ai-sidebar { background: #ffffff !important; border-color: #e2e5ea !important; color: #374151 !important; }
+        body.theme-light #terminal-pane { background: #1e293b !important; border-color: #334155 !important; color: #cbd5e1 !important; }
+        body.theme-light #terminal-pane * { color: inherit; }
+        body.theme-light #sidebar .text-gray-100,
+        body.theme-light #sidebar .text-gray-200,
+        body.theme-light #sidebar .text-gray-300,
+        body.theme-light #sidebar h1,
+        body.theme-light #sidebar h3 { color: #1f2937 !important; }
+        body.theme-light #sidebar .text-gray-400,
+        body.theme-light #sidebar .text-gray-500,
+        body.theme-light #sidebar p { color: #6b7280 !important; }
+        body.theme-light #ai-sidebar .text-gray-100,
+        body.theme-light #ai-sidebar .text-gray-200,
+        body.theme-light #ai-sidebar .text-gray-300,
+        body.theme-light #ai-sidebar h3 { color: #1f2937 !important; }
+        body.theme-light #ai-sidebar .text-gray-400,
+        body.theme-light #ai-sidebar .text-gray-500 { color: #6b7280 !important; }
+        body.theme-light #sidebar .border-\[\#333\],
+        body.theme-light #ai-sidebar .border-\[\#333\],
+        body.theme-light #sidebar .border-\[\#444\],
+        body.theme-light #ai-sidebar .border-\[\#444\] { border-color: #e5e7eb !important; }
+        body.theme-light #sidebar input,
+        body.theme-light #sidebar textarea,
+        body.theme-light #sidebar select { background: #f9fafb !important; border-color: #d1d5db !important; color: #1f2937 !important; }
+        body.theme-light #ai-sidebar input,
+        body.theme-light #ai-sidebar textarea { background: #f9fafb !important; border-color: #d1d5db !important; color: #1f2937 !important; }
+        body.theme-light #ai-sidebar .bg-\[\#2d2d2d\],
+        body.theme-light #ai-sidebar .bg-\[\#3c3c3c\] { background: #f3f4f6 !important; border-color: #d1d5db !important; color: #374151 !important; }
+        body.theme-light #ai-sidebar .bg-indigo-900\/40 { background: rgba(79,70,229,0.08) !important; border-color: rgba(99,102,241,0.25) !important; }
+        body.theme-light #ai-sidebar .text-indigo-400 { color: #4f46e5 !important; }
+        body.theme-light #ai-sidebar .text-indigo-300 { color: #6366f1 !important; }
+        body.theme-light #sidebar .bg-\[\#3c3c3c\],
+        body.theme-light #sidebar .bg-\[\#1e1e1e\] { background: #f3f4f6 !important; border-color: #d1d5db !important; color: #374151 !important; }
+        body.theme-light #sidebar button { border-color: #d1d5db !important; color: #374151 !important; }
+        body.theme-light #sidebar button.bg-indigo-600,
+        body.theme-light #ai-sidebar button.bg-indigo-600 { background: #4f46e5 !important; color: #fff !important; border-color: #4f46e5 !important; }
+        body.theme-light #sidebar .bg-indigo-900\/50 { background: rgba(79,70,229,0.12) !important; }
+        body.theme-light #sidebar .text-indigo-300 { color: #4f46e5 !important; }
+        body.theme-light #sidebar .text-indigo-400 { color: #4338ca !important; }
+        body.theme-light #editor-pane { background: #ffffff !important; border-color: #e2e5ea !important; }
+        body.theme-light #editor-pane .bg-\[\#252526\] { background: #fafbfc !important; border-color: #e2e5ea !important; }
+        body.theme-light #editor-pane .text-gray-500 { color: #6b7280 !important; }
+        body.theme-light #editor-pane .text-gray-400 { color: #9ca3af !important; }
+        body.theme-light #editor-pane .text-gray-200 { color: #374151 !important; }
+        body.theme-light #preview-pane { background: #f0f2f5 !important; }
+        body.theme-light #toast { background: #1e293b !important; color: #f1f5f9 !important; }
+        body.theme-light .inline-cite-chip { background: #eef2ff; color: #3730a3; border-color: #c7d2fe; }
+        body.theme-light .save-indicator.saved { color: #15803d; background: rgba(22,163,74,0.1); }
+        body.theme-light .save-indicator.dirty { color: #a16207; background: rgba(202,138,4,0.1); }
+        body.theme-light .rules-item.pass { color: #15803d; background: rgba(22,163,74,0.08); border-color: rgba(34,197,94,0.25); }
+        body.theme-light .rules-item.warn { color: #a16207; background: rgba(202,138,4,0.08); border-color: rgba(234,179,8,0.25); }
+        body.theme-light .rules-item.error { color: #b91c1c; background: rgba(239,68,68,0.06); border-color: rgba(239,68,68,0.2); }
+        body.theme-light #ai-selection-hint { background: rgba(79,70,229,0.06) !important; border-color: rgba(99,102,241,0.2) !important; color: #4338ca !important; }
+        body.theme-light .mobile-toolbar { background: #fff; border-bottom-color: #e2e5ea; }
+        body.theme-light .mobile-toolbar button { background: #f3f4f6; border-color: #d1d5db; color: #111827; }
+
+        @media (max-width: 767px) {
+            body { overflow: hidden; }
+            #layout-root { padding-top: 42px; }
+            .mobile-toolbar { display: flex; position: fixed; top: 0; left: 0; right: 0; height: 42px; background: #252526; border-bottom: 1px solid #333; z-index: 60; align-items: center; padding: 0 8px; gap: 8px; }
+            .mobile-toolbar button { flex: 1; font-size: 11px; color: #d1d5db; background: #3c3c3c; border: 1px solid #555; border-radius: 6px; padding: 5px 6px; }
+            .mobile-overlay { display: block; position: fixed; inset: 42px 0 0 0; background: rgba(0,0,0,0.35); opacity: 0; visibility: hidden; transition: all 0.2s; z-index: 45; }
+            body.show-left .mobile-overlay, body.show-right .mobile-overlay { opacity: 1; visibility: visible; }
+            #sidebar, #ai-sidebar { position: fixed; top: 42px; bottom: 0; width: min(84vw, 320px); z-index: 50; transition: transform 0.2s; }
+            #sidebar { left: 0; transform: translateX(-105%); }
+            #ai-sidebar { right: 0; transform: translateX(105%); }
+            body.show-left #sidebar { transform: translateX(0); }
+            body.show-right #ai-sidebar { transform: translateX(0); }
+            main { width: 100%; }
+            #editor-pane, #preview-pane { width: 100% !important; }
+            body:not(.mobile-show-preview) #preview-pane { display: none !important; }
+            body.mobile-show-preview #editor-pane { display: none !important; }
+            #preview-scroll { padding-left: 12px; padding-right: 12px; }
+            #paper-page { max-width: 100%; padding: 8%; }
+            #terminal-pane { height: 9rem; }
+        }
+        @media (min-width: 768px) and (max-width: 1199px) {
+            #sidebar { width: 15rem; }
+            #ai-sidebar { width: 17rem; }
+            #editor-pane { width: 54% !important; }
+            #preview-pane { width: 46% !important; }
+            #terminal-pane { height: 10rem; }
+        }
         @media print {
             body { background: white; }
-            #sidebar, #editor-pane, .no-print { display: none !important; }
+            #sidebar, #editor-pane, #ai-sidebar, #terminal-pane, .mobile-toolbar, .mobile-overlay, .no-print { display: none !important; }
             #preview-pane { width: 100% !important; padding: 0 !important; background: white !important; display: block !important; }
             #paper-page { box-shadow: none !important; max-width: 100% !important; padding: 1cm 2cm !important; margin: 0 !important; }
         }
     </style>
 </head>
-<body class="flex flex-col h-screen bg-[#1e1e1e] overflow-hidden text-gray-800">
+<body class="flex flex-col h-screen bg-[#1e1e1e] overflow-hidden text-gray-800 theme-dark">
 
-    <div class="flex flex-1 overflow-hidden">
-        <!-- Left Sidebar -->
+    <div id="mobile-toolbar" class="mobile-toolbar no-print">
+        <button type="button" onclick="toggleDrawer('left')">菜单</button>
+        <button type="button" onclick="toggleMobilePreview()">编辑/预览</button>
+        <button type="button" onclick="toggleDrawer('right')">AI 助手</button>
+    </div>
+    <div id="mobile-overlay" class="mobile-overlay no-print" onclick="closeDrawers()"></div>
+
+    <div id="layout-root" class="flex flex-1 overflow-hidden">
         <aside id="sidebar" class="w-72 bg-[#252526] border-r border-[#333] flex flex-col shadow-sm z-10 shrink-0 text-gray-300">
             <div class="p-6 border-b border-[#333]">
                 <h1 class="text-xl font-bold text-gray-100 tracking-wide font-serif">论文排版 IDE</h1>
@@ -118,27 +199,39 @@
             <div class="p-5 border-b border-[#333] space-y-4">
                 <div>
                     <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">排版格式</label>
-                    <select id="format-selector" onchange="renderPreview()" class="w-full bg-[#3c3c3c] border border-[#555] text-sm text-gray-200 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block p-2.5 outline-none transition">
+                    <select id="format-selector" onchange="schedulePreview()" class="w-full bg-[#3c3c3c] border border-[#555] text-sm text-gray-200 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block p-2.5 outline-none transition">
                         <option value="cn">中文国标 (GB/T 7714)</option>
                         <option value="apa">APA 7th Edition</option>
                         <option value="mla">MLA 9th Edition</option>
                     </select>
                 </div>
-                
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">界面主题</label>
+                    <select id="theme-selector" onchange="changeTheme(this.value)" class="w-full bg-[#3c3c3c] border border-[#555] text-sm text-gray-200 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block p-2.5 outline-none transition">
+                        <option value="dark">深色</option>
+                        <option value="light">浅色</option>
+                        <option value="system">跟随系统</option>
+                    </select>
+                </div>
                 <label class="flex items-center space-x-2 text-sm text-gray-400 cursor-pointer hover:text-gray-200 transition">
-                    <input type="checkbox" id="indent-toggle" checked onchange="renderPreview()" class="rounded text-indigo-500 w-4 h-4 cursor-pointer bg-[#3c3c3c] border-[#555]">
+                    <input type="checkbox" id="indent-toggle" checked onchange="schedulePreview()" class="rounded text-indigo-500 w-4 h-4 cursor-pointer bg-[#3c3c3c] border-[#555]">
                     <span>正文首行缩进 2 字符</span>
                 </label>
             </div>
 
             <div class="p-5 border-b border-[#333] flex gap-2">
-                <button onclick="window.print()" class="flex-1 bg-[#3c3c3c] border border-[#555] text-gray-200 hover:bg-[#4a4a4a] font-medium text-sm py-2.5 rounded-lg transition shadow-sm">🖨️ 打印 PDF</button>
-                <button onclick="exportWord()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm py-2.5 rounded-lg transition shadow-sm">📝 导出 Word</button>
+                <button onclick="window.print()" class="flex-1 bg-[#3c3c3c] border border-[#555] text-gray-200 hover:bg-[#4a4a4a] font-medium text-sm py-2.5 rounded-lg transition shadow-sm" title="打印为 PDF">🖨️ 打印 PDF</button>
+                <button onclick="exportWord()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm py-2.5 rounded-lg transition shadow-sm" title="导出为 Word 文档">📝 导出 Word</button>
+            </div>
+            <div class="px-5 pb-5 border-b border-[#333] grid grid-cols-2 gap-2">
+                <button onclick="exportStateJSON()" class="bg-[#3c3c3c] border border-[#555] text-gray-200 hover:bg-[#4a4a4a] font-medium text-xs py-2 rounded-lg transition" title="导出全部数据为 JSON 备份">💾 导出 JSON</button>
+                <button onclick="triggerImportJSON()" class="bg-[#3c3c3c] border border-[#555] text-gray-200 hover:bg-[#4a4a4a] font-medium text-xs py-2 rounded-lg transition" title="从 JSON 备份恢复">📂 导入 JSON</button>
+                <input id="state-import-file" type="file" accept=".json,application/json" class="hidden" onchange="importStateJSON(event)">
+                <button onclick="triggerImportBibtex()" class="bg-[#3c3c3c] border border-[#555] text-gray-200 hover:bg-[#4a4a4a] font-medium text-xs py-2 rounded-lg transition col-span-2" title="导入 BibTeX 格式文献">📖 导入 BibTeX</button>
+                <input id="bibtex-import-file" type="file" accept=".bib,.txt,text/plain" class="hidden" onchange="importBibtexFile(event)">
             </div>
 
             <div class="flex-1 overflow-y-auto p-5 flex flex-col dark-scrollbar space-y-6">
-                
-                <!-- TOC Section -->
                 <div class="flex flex-col">
                     <div class="flex justify-between items-center mb-3">
                         <h3 class="text-sm font-bold text-gray-200">📑 大纲导航</h3>
@@ -148,88 +241,88 @@
                     </div>
                 </div>
 
-                <!-- Ref Section -->
                 <div class="flex flex-col flex-1 border-t border-[#333] pt-6">
                     <div class="flex justify-between items-center mb-3">
                         <h3 class="text-sm font-bold text-gray-200">📚 参考文献库</h3>
                         <span id="ref-count" class="bg-indigo-900/50 text-indigo-300 font-bold py-0.5 px-2.5 rounded-full text-xs">0</span>
                     </div>
-                    
                     <div class="flex gap-2 mb-2">
-                        <input type="text" id="doi-input" class="flex-1 bg-[#1e1e1e] border border-[#444] text-gray-300 rounded-lg p-2 text-sm focus:border-indigo-500 outline-none transition" placeholder="输入 DOI">
+                        <textarea id="doi-input" rows="2" class="flex-1 bg-[#1e1e1e] border border-[#444] text-gray-300 rounded-lg p-2 text-sm focus:border-indigo-500 outline-none transition resize-none" placeholder="输入 DOI（支持多行批量）"></textarea>
                         <button onclick="addRefByDoi()" id="doi-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-lg text-sm transition font-medium">添加</button>
                     </div>
                     <div class="text-right mb-4">
-                        <button onclick="document.getElementById('manual-modal').classList.remove('hidden')" class="text-xs text-indigo-400 hover:underline">手动添加文献</button>
+                        <button onclick="openModal('manual-modal')" class="text-xs text-indigo-400 hover:underline">手动添加文献</button>
                     </div>
-                    
-                    <div id="ref-list" class="space-y-3">
-                        <!-- Ref items rendered here -->
+                    <div id="ref-list" class="space-y-3"></div>
+                </div>
+
+                <div class="rules-card">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="text-sm font-bold text-gray-200">✅ 规范检查</h3>
+                        <button onclick="runRulesCheck(true)" class="text-[11px] text-indigo-400 hover:underline">刷新</button>
+                    </div>
+                    <div id="rules-panel">
+                        <div class="text-xs text-gray-500 py-1">等待检查...</div>
                     </div>
                 </div>
             </div>
         </aside>
 
-        <!-- Main Content -->
         <main class="flex-1 flex overflow-hidden">
-            <!-- Editor -->
             <div id="editor-pane" class="w-1/2 flex flex-col bg-[#1e1e1e] border-r border-[#333] relative">
                 <div class="h-10 bg-[#252526] border-b border-[#333] flex justify-between items-center px-4 absolute top-0 w-full z-10 no-print shadow-sm">
                     <div class="flex items-center gap-2">
                         <span class="text-[11px] font-bold text-gray-500 uppercase tracking-widest mr-2">WYSIWYG Editor</span>
-                        <button onclick="insertText('$$公式$$')" class="text-gray-400 hover:text-indigo-400 hover:bg-[#333] px-2 py-1 rounded text-xs transition" title="插入行内公式">∑</button>
-                        <button onclick="insertText('[^1]')" class="text-gray-400 hover:text-indigo-400 hover:bg-[#333] px-2 py-1 rounded text-xs transition" title="插入脚注">注</button>
-                        <button onclick="insertText('\n\n---\n\n')" class="text-gray-400 hover:text-indigo-400 hover:bg-[#333] px-2 py-1 rounded text-xs transition" title="插入分页符">📄 分页</button>
+                        <button onclick="insertText('$$公式$$')" class="text-gray-400 hover:text-indigo-400 hover:bg-[#333] px-2 py-1 rounded text-xs transition" title="插入行内公式 (LaTeX)">∑</button>
+                        <button onclick="insertText('[^1]')" class="text-gray-400 hover:text-indigo-400 hover:bg-[#333] px-2 py-1 rounded text-xs transition" title="插入脚注标记">注</button>
+                        <button onclick="insertText('\n\n---\n\n')" class="text-gray-400 hover:text-indigo-400 hover:bg-[#333] px-2 py-1 rounded text-xs transition" title="插入分页符">📄</button>
                     </div>
                     <div class="flex items-center gap-2">
+                        <span id="save-indicator" class="save-indicator saved">已保存</span>
                         <button onclick="toggleEditorMode()" id="mode-toggle-btn" class="text-[10px] bg-[#3c3c3c] hover:bg-[#4a4a4a] text-gray-200 px-2 py-1 rounded transition border border-[#555]">切换 Markdown 模式</button>
-                        <button onclick="loadTemplate()" class="text-[11px] font-medium text-indigo-300 hover:text-indigo-200 bg-indigo-900/30 px-2 py-1 rounded transition border border-indigo-800/50">载入高级示例</button>
+                        <button onclick="loadTemplate()" class="text-[11px] font-medium text-indigo-300 hover:text-indigo-200 bg-indigo-900/30 px-2 py-1 rounded transition border border-indigo-800/50" title="载入包含示例引用的模板">载入示例</button>
                     </div>
                 </div>
                 <div class="flex-1 w-full pt-10 bg-[#1e1e1e] overflow-hidden" id="toast-editor-container"></div>
-                <!-- 隐藏的原始textarea，用于保持部分向下兼容 -->
                 <textarea id="markdown-editor" class="hidden"></textarea>
             </div>
 
-            <!-- Preview -->
             <div id="preview-pane" class="w-1/2 flex flex-col bg-[#f3f4f6] relative">
                 <div class="h-10 bg-[#f3f4f6]/90 backdrop-blur border-b border-gray-300 flex justify-between items-center px-4 absolute top-0 w-full z-10 no-print">
                     <span class="text-[11px] font-bold text-gray-500 uppercase tracking-widest">Real-time Preview</span>
+                    <span class="text-[10px] text-gray-400">预览仅供参考，以导出文件为准</span>
                 </div>
-                <div id="preview-scroll" onscroll="syncScroll('preview-scroll')" class="flex-1 overflow-y-auto pt-14 pb-12 px-8 custom-scrollbar">
-                    <div id="paper-page" class="bg-white shadow-xl rounded-sm w-full max-w-[800px] mx-auto p-[10%] paper-page indent-p transition-all">
-                        <!-- HTML Output -->
-                    </div>
+                <div id="preview-scroll" class="flex-1 overflow-y-auto pt-14 pb-12 px-8 custom-scrollbar">
+                    <div id="paper-page" class="bg-white shadow-xl rounded-sm w-full max-w-[800px] mx-auto p-[10%] paper-page indent-p transition-all"></div>
                 </div>
             </div>
         </main>
 
-        <!-- Right AI Sidebar (Chat) -->
         <aside id="ai-sidebar" class="w-80 bg-[#252526] border-l border-[#333] flex flex-col shadow-sm z-10 shrink-0 text-gray-300">
             <div class="h-10 border-b border-[#333] flex justify-between items-center px-4 shrink-0 bg-[#252526]">
                 <h3 class="text-xs font-bold text-gray-200 uppercase tracking-widest">🤖 Cascade AI</h3>
-                <button onclick="document.getElementById('ai-modal').classList.remove('hidden')" class="text-gray-400 hover:text-indigo-400 transition" title="设置 AI 模型">⚙️</button>
+                <button onclick="openModal('ai-modal')" class="text-gray-400 hover:text-indigo-400 transition" title="设置 AI 模型">⚙️</button>
             </div>
-            
             <div id="chat-history" class="flex-1 overflow-y-auto p-4 flex flex-col gap-4 dark-scrollbar text-[13px]">
                 <div class="flex flex-col gap-1">
                     <div class="text-xs text-gray-500 font-bold">Cascade</div>
                     <div class="bg-[#3c3c3c] text-gray-200 p-3 rounded-lg rounded-tl-none border border-[#444] shadow-sm leading-relaxed">
-                        你好！我是你的学术排版 AI 助手。你可以让我：
+                        你好！我是你的学术排版 AI 助手。
                         <ul class="list-disc pl-4 mt-2 space-y-1 text-gray-300">
-                            <li>润色或翻译选中的文本</li>
-                            <li>帮你续写逻辑或提取摘要</li>
-                            <li>对整篇文档进行结构调整</li>
+                            <li><b>选中文本后发消息</b> → 仅修改选中部分</li>
+                            <li>不选中直接发 → 对全文操作</li>
+                            <li>支持润色、翻译、续写、缩写、改写等</li>
                         </ul>
+                        <div class="mt-2 text-[11px] text-gray-400">提示：在编辑器中先选中要修改的段落，再告诉我要做什么。</div>
                     </div>
                 </div>
             </div>
-
             <div class="p-4 border-t border-[#333] bg-[#1e1e1e] shrink-0">
                 <div class="relative rounded-lg bg-[#2d2d2d] border border-[#444] focus-within:border-indigo-500 transition-colors p-1 flex flex-col">
-                    <textarea id="chat-input" class="w-full bg-transparent text-gray-200 text-[13px] resize-none focus:outline-none p-2 min-h-[60px] dark-scrollbar" placeholder="Ask anything (Ctrl+L)... 例如：'帮我润色一下选中的段落'" onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); sendChatMessage();}"></textarea>
+                    <div id="ai-selection-hint" class="hidden text-[10px] text-indigo-300 bg-indigo-900/30 border border-indigo-800/40 rounded px-2 py-1 mx-1 mt-1 mb-1">📌 已捕获选中文本（<span id="ai-sel-len">0</span>字），AI 将仅修改此部分</div>
+                    <textarea id="chat-input" class="w-full bg-transparent text-gray-200 text-[13px] resize-none focus:outline-none p-2 min-h-[60px] dark-scrollbar" placeholder="选中文本后输入指令，如：'润色这段' / '翻译成英文' / '缩写到100字'" onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); sendChatMessage();}"></textarea>
                     <div class="flex justify-between items-center px-2 pb-1">
-                        <div class="text-[10px] text-gray-500">Press Enter to send</div>
+                        <div class="text-[10px] text-gray-500" id="ai-mode-label">全文模式 · Enter 发送</div>
                         <button onclick="sendChatMessage()" id="chat-send-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white rounded p-1.5 transition">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
                         </button>
@@ -239,11 +332,9 @@
         </aside>
     </div>
 
-    <!-- Bottom Terminal -->
     <footer id="terminal-pane" class="h-48 bg-[#1e1e1e] border-t border-[#333] flex flex-col shrink-0 text-gray-300 relative z-20">
         <div class="h-8 border-b border-[#333] flex items-center px-4 bg-[#252526] gap-4">
             <span class="text-[11px] font-bold text-gray-200 uppercase cursor-pointer border-b-2 border-indigo-500 h-full flex items-center">终端</span>
-            <span class="text-[11px] font-bold text-gray-500 uppercase cursor-pointer hover:text-gray-300 h-full flex items-center">输出</span>
             <div class="flex-1"></div>
             <button onclick="toggleTerminal()" class="text-gray-400 hover:text-gray-200 text-xs">▼</button>
         </div>
@@ -253,732 +344,556 @@
         </div>
         <div class="h-8 border-t border-[#333] flex items-center px-3 bg-[#1e1e1e]">
             <span class="text-green-400 font-bold mr-2">PS D:\paper\></span>
-            <input type="text" id="terminal-input" class="flex-1 bg-transparent border-none outline-none text-[12px] font-mono text-gray-300" placeholder="Type a command..." onkeydown="if(event.key==='Enter') executeCommand(this.value)">
+            <input type="text" id="terminal-input" class="flex-1 bg-transparent border-none outline-none text-[12px] font-mono text-gray-300" placeholder="Type a command... (help)" onkeydown="if(event.key==='Enter') executeCommand(this.value)">
         </div>
     </footer>
 
-    <!-- Manual Add Modal -->
-    <div id="manual-modal" class="hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center">
-        <div class="bg-white rounded-xl p-6 w-96 shadow-2xl">
+    <div id="manual-modal" class="hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center" onclick="closeModalOnBackdrop(event, 'manual-modal')">
+        <div class="bg-white rounded-xl p-6 w-96 shadow-2xl" onclick="event.stopPropagation()">
             <h3 class="text-lg font-bold mb-4 text-gray-800">手动添加文献</h3>
             <div class="space-y-3">
-                <div>
-                    <label class="block text-xs text-gray-500 mb-1">作者 (如 Smith, J. 或 张三)</label>
-                    <input id="man-author" class="w-full border border-gray-200 rounded-lg p-2 text-sm focus:ring-2 focus:ring-blue-100 outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs text-gray-500 mb-1">年份</label>
-                    <input id="man-year" class="w-full border border-gray-200 rounded-lg p-2 text-sm focus:ring-2 focus:ring-blue-100 outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs text-gray-500 mb-1">标题</label>
-                    <input id="man-title" class="w-full border border-gray-200 rounded-lg p-2 text-sm focus:ring-2 focus:ring-blue-100 outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs text-gray-500 mb-1">期刊/出版物名称</label>
-                    <input id="man-journal" class="w-full border border-gray-200 rounded-lg p-2 text-sm focus:ring-2 focus:ring-blue-100 outline-none">
-                </div>
+                <div><label class="block text-xs text-gray-500 mb-1">作者</label><input id="man-author" class="w-full border border-gray-200 rounded-lg p-2 text-sm focus:ring-2 focus:ring-blue-100 outline-none" placeholder="Smith, J. 或 张三"></div>
+                <div><label class="block text-xs text-gray-500 mb-1">年份</label><input id="man-year" class="w-full border border-gray-200 rounded-lg p-2 text-sm focus:ring-2 focus:ring-blue-100 outline-none" placeholder="2024"></div>
+                <div><label class="block text-xs text-gray-500 mb-1">标题</label><input id="man-title" class="w-full border border-gray-200 rounded-lg p-2 text-sm focus:ring-2 focus:ring-blue-100 outline-none"></div>
+                <div><label class="block text-xs text-gray-500 mb-1">期刊/出版物</label><input id="man-journal" class="w-full border border-gray-200 rounded-lg p-2 text-sm focus:ring-2 focus:ring-blue-100 outline-none"></div>
             </div>
             <div class="mt-6 flex justify-end gap-2">
-                <button onclick="document.getElementById('manual-modal').classList.add('hidden')" class="px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-lg transition">取消</button>
+                <button onclick="closeModal('manual-modal')" class="px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-lg transition">取消</button>
                 <button onclick="saveManualRef()" class="px-4 py-2 text-sm font-medium bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition shadow-sm">保存</button>
             </div>
         </div>
     </div>
 
-    <!-- AI Settings Modal -->
-    <div id="ai-modal" class="hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center">
-        <div class="bg-white rounded-xl p-6 w-96 shadow-2xl">
+    <div id="ai-modal" class="hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center" onclick="closeModalOnBackdrop(event, 'ai-modal')">
+        <div class="bg-white rounded-xl p-6 w-[28rem] shadow-2xl" onclick="event.stopPropagation()">
             <h3 class="text-lg font-bold mb-1 text-gray-800">AI 模型设置</h3>
             <p class="text-xs text-gray-500 mb-4">配置 OpenAI 兼容的 API 接口以启用 AI 助手</p>
-            <div class="space-y-3">
-                <div>
-                    <label class="block text-xs font-semibold text-gray-600 mb-1">API Endpoint</label>
-                    <input id="ai-endpoint" class="w-full bg-gray-50 border border-gray-200 rounded-lg p-2 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-100 outline-none" value="https://api.openai.com/v1/chat/completions">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-gray-600 mb-1">Model Name</label>
-                    <input id="ai-model" class="w-full bg-gray-50 border border-gray-200 rounded-lg p-2 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-100 outline-none" value="gpt-3.5-turbo">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-gray-600 mb-1">API Key</label>
-                    <input id="ai-key" type="password" class="w-full bg-gray-50 border border-gray-200 rounded-lg p-2 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-100 outline-none" placeholder="sk-...">
-                </div>
+            <div class="flex gap-2 mb-4 flex-wrap">
+                <button onclick="applyAIPreset('openai')" class="text-xs px-3 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 transition font-medium">OpenAI</button>
+                <button onclick="applyAIPreset('deepseek')" class="text-xs px-3 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 transition font-medium">DeepSeek</button>
+                <button onclick="applyAIPreset('kimi')" class="text-xs px-3 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 transition font-medium">月之暗面 (Kimi)</button>
             </div>
-            <div class="mt-6 flex justify-end gap-2">
-                <button onclick="document.getElementById('ai-modal').classList.add('hidden')" class="px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-lg transition">取消</button>
-                <button onclick="saveAISettings()" class="px-4 py-2 text-sm font-medium bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition shadow-sm">保存配置</button>
+            <div class="space-y-3">
+                <div><label class="block text-xs font-semibold text-gray-600 mb-1">API Endpoint</label><input id="ai-endpoint" class="w-full bg-gray-50 border border-gray-200 rounded-lg p-2 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-100 outline-none" value="https://api.openai.com/v1/chat/completions"></div>
+                <div><label class="block text-xs font-semibold text-gray-600 mb-1">Model Name</label><input id="ai-model" class="w-full bg-gray-50 border border-gray-200 rounded-lg p-2 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-100 outline-none" value="gpt-3.5-turbo"></div>
+                <div><label class="block text-xs font-semibold text-gray-600 mb-1">API Key</label><input id="ai-key" type="password" class="w-full bg-gray-50 border border-gray-200 rounded-lg p-2 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-100 outline-none" placeholder="sk-..."></div>
+            </div>
+            <div class="mt-5 flex justify-between items-center">
+                <button onclick="testAIConnection()" id="ai-test-btn" class="text-xs text-indigo-600 hover:underline font-medium">🔌 测试连接</button>
+                <div class="flex gap-2">
+                    <button onclick="closeModal('ai-modal')" class="px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-lg transition">取消</button>
+                    <button onclick="saveAISettings()" class="px-4 py-2 text-sm font-medium bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition shadow-sm">保存配置</button>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- Toast -->
     <div id="toast" class="fixed bottom-6 right-6 bg-gray-900 text-white px-4 py-3 rounded-lg shadow-lg text-sm transition-all transform translate-y-20 opacity-0 z-50"></div>
 
 <script>
     let refList = [];
-    let editorInstance = null; // ToastUI Editor instance
+    let editorInstance = null;
+    let isTerminalOpen = true;
+    let currentThemePreference = 'dark';
+    let currentEffectiveTheme = 'dark';
+    let lastUsedCitationKeys = [];
+    let isDirty = false;
+    let previousMarkdownForUndo = '';
 
-    // Initialize Editor and Local Storage
-    window.onload = function() {
-        const savedRefs = localStorage.getItem('paper-refs');
-        if (savedRefs) {
-            refList = JSON.parse(savedRefs);
-            renderSidebar();
-        }
-        
-        loadAISettings();
-        
-        // Init ToastUI Editor
-        const Editor = toastui.Editor;
-        editorInstance = new Editor({
-            el: document.getElementById('toast-editor-container'),
-            height: '100%',
-            initialEditType: 'wysiwyg',
-            previewStyle: 'vertical',
-            theme: 'dark',
-            language: 'zh-CN',
-            hideModeSwitch: true, // We build our own toggle
-            toolbarItems: [
-                ['heading', 'bold', 'italic', 'strike'],
-                ['hr', 'quote'],
-                ['ul', 'ol', 'task', 'indent', 'outdent'],
-                ['table', 'link']
-            ],
-            events: {
-                change: () => {
-                    // Sync content to hidden textarea for compatibility with old logic
-                    document.getElementById('markdown-editor').value = editorInstance.getMarkdown();
-                    renderPreview();
-                }
-            }
-        });
-        
-        const savedMd = localStorage.getItem('paper-md');
-        if (savedMd) {
-            editorInstance.setMarkdown(savedMd);
-            document.getElementById('markdown-editor').value = savedMd;
-            renderPreview();
-        } else {
-            loadTemplate();
-        }
-        
-        appendTerminal('Paper Formatter IDE initialized successfully.', 'success');
+    let previewTimer = null;
+    let saveTimer = null;
+    let rulesTimer = null;
+
+    const STORAGE_KEYS = { state: 'paper-formatter-v2-state', legacyMd: 'paper-md', legacyRefs: 'paper-refs', legacyFormat: 'paper-format', fallbackMd: 'paper-formatter-v2-md', fallbackRefs: 'paper-formatter-v2-refs', fallbackFormat: 'paper-formatter-v2-format' };
+    const DOI_PATTERN = /^10\.\d{4,9}\/[-._;()/:a-z0-9]+$/i;
+    const AI_PRESETS = {
+        openai: { endpoint: 'https://api.openai.com/v1/chat/completions', model: 'gpt-3.5-turbo' },
+        deepseek: { endpoint: 'https://api.deepseek.com/chat/completions', model: 'deepseek-chat' },
+        kimi: { endpoint: 'https://api.moonshot.cn/v1/chat/completions', model: 'moonshot-v1-8k' }
     };
 
-    function toggleEditorMode() {
-        const btn = document.getElementById('mode-toggle-btn');
-        const currentMode = editorInstance.isWysiwygMode() ? 'wysiwyg' : 'markdown';
-        
-        if (currentMode === 'wysiwyg') {
-            editorInstance.changeMode('markdown');
-            btn.innerText = '切换 WYSIWYG 模式';
-            appendTerminal('Switched editor to Markdown mode.', 'system');
-        } else {
-            editorInstance.changeMode('wysiwyg');
-            btn.innerText = '切换 Markdown 模式';
-            appendTerminal('Switched editor to WYSIWYG mode.', 'system');
-        }
+    function escapeHtml(text) {
+        return String(text || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+    function getEditorMarkdown() { return editorInstance ? editorInstance.getMarkdown() : (document.getElementById('markdown-editor').value || ''); }
+    function setEditorMarkdown(md) { const s = String(md||''); if (editorInstance) editorInstance.setMarkdown(s); document.getElementById('markdown-editor').value = s; }
+    function getSystemTheme() { return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+    function getEffectiveTheme(p) { return p === 'system' ? getSystemTheme() : (p || 'dark'); }
+
+    function applyTheme(pref, persist = true) {
+        currentThemePreference = pref || 'dark';
+        currentEffectiveTheme = getEffectiveTheme(currentThemePreference);
+        document.body.classList.toggle('theme-dark', currentEffectiveTheme === 'dark');
+        document.body.classList.toggle('theme-light', currentEffectiveTheme === 'light');
+        const sel = document.getElementById('theme-selector');
+        if (sel) sel.value = currentThemePreference;
+        if (persist) scheduleSave();
+    }
+    function changeTheme(pref) { const old = currentEffectiveTheme; applyTheme(pref, true); if (old !== currentEffectiveTheme) rebuildEditorTheme(); }
+
+    function markDirty() { isDirty = true; const el = document.getElementById('save-indicator'); if (el) { el.textContent = '编辑中...'; el.className = 'save-indicator dirty'; } }
+    function markSaved() { isDirty = false; const el = document.getElementById('save-indicator'); if (el) { el.textContent = '已保存'; el.className = 'save-indicator saved'; } }
+
+    function initEditor(markdown = '', mode = 'wysiwyg') {
+        if (editorInstance) { editorInstance.destroy(); editorInstance = null; }
+        const opts = { el: document.getElementById('toast-editor-container'), height: '100%', initialEditType: mode === 'markdown' ? 'markdown' : 'wysiwyg', previewStyle: 'vertical', language: 'zh-CN', hideModeSwitch: true, toolbarItems: [['heading','bold','italic','strike'],['hr','quote'],['ul','ol','task','indent','outdent'],['table','link']], events: { change: () => { document.getElementById('markdown-editor').value = editorInstance.getMarkdown(); markDirty(); schedulePreview(); } } };
+        if (currentEffectiveTheme === 'dark') opts.theme = 'dark';
+        editorInstance = new toastui.Editor(opts);
+        setEditorMarkdown(markdown);
+        if (mode === 'markdown' && !editorInstance.isMarkdownMode?.()) editorInstance.changeMode('markdown');
+        updateModeButton();
+    }
+    function rebuildEditorTheme() { if (!editorInstance) return; const md = getEditorMarkdown(); const mode = editorInstance.isWysiwygMode?.() ? 'wysiwyg' : 'markdown'; initEditor(md, mode); schedulePreview(); }
+    function updateModeButton() { const btn = document.getElementById('mode-toggle-btn'); if (!btn || !editorInstance) return; btn.innerText = editorInstance.isWysiwygMode?.() ? '切换 Markdown 模式' : '切换 WYSIWYG 模式'; }
+
+    function normalizeLoadedState(raw) { const s = raw && typeof raw === 'object' ? raw : {}; return { md: typeof s.md === 'string' ? s.md : '', refs: Array.isArray(s.refs) ? s.refs : [], format: s.format || 'cn', indent: typeof s.indent === 'boolean' ? s.indent : true, theme: s.theme || 'dark', editorMode: s.editorMode || 'wysiwyg' }; }
+    function migrateLegacyState() { const md = localStorage.getItem(STORAGE_KEYS.legacyMd) || localStorage.getItem(STORAGE_KEYS.fallbackMd) || ''; const rr = localStorage.getItem(STORAGE_KEYS.legacyRefs) || localStorage.getItem(STORAGE_KEYS.fallbackRefs) || '[]'; const fmt = localStorage.getItem(STORAGE_KEYS.legacyFormat) || localStorage.getItem(STORAGE_KEYS.fallbackFormat) || 'cn'; let refs = []; try { refs = JSON.parse(rr); } catch(_){} const st = normalizeLoadedState({md, refs, format: fmt}); if (st.md || st.refs.length) { localStorage.setItem(STORAGE_KEYS.state, JSON.stringify(st)); return st; } return null; }
+
+    function saveState() {
+        const state = { md: getEditorMarkdown(), refs: refList, format: document.getElementById('format-selector').value, indent: document.getElementById('indent-toggle').checked, theme: currentThemePreference, editorMode: editorInstance?.isMarkdownMode?.() ? 'markdown' : 'wysiwyg' };
+        localStorage.setItem(STORAGE_KEYS.state, JSON.stringify(state));
+        markSaved();
+    }
+    function scheduleSave() { if (saveTimer) clearTimeout(saveTimer); saveTimer = setTimeout(saveState, 200); }
+
+    function loadState() {
+        const raw = localStorage.getItem(STORAGE_KEYS.state);
+        if (raw) { try { return { state: normalizeLoadedState(JSON.parse(raw)), restored: true }; } catch(_){} }
+        const m = migrateLegacyState();
+        if (m) return { state: m, restored: true };
+        return { state: normalizeLoadedState({}), restored: false };
     }
 
-    function showToast(msg) {
-        const t = document.getElementById('toast');
-        t.innerText = msg;
-        t.classList.remove('translate-y-20', 'opacity-0');
-        setTimeout(() => {
-            t.classList.add('translate-y-20', 'opacity-0');
-        }, 3000);
-    }
+    window.onload = function() {
+        loadAISettings();
+        const loaded = loadState();
+        const state = loaded.state;
+        applyTheme(state.theme || 'dark', false);
+        refList = state.refs || [];
+        document.getElementById('format-selector').value = state.format || 'cn';
+        document.getElementById('indent-toggle').checked = state.indent !== false;
+        initEditor(state.md || '', state.editorMode || 'wysiwyg');
+        if (!state.md && !loaded.restored) loadTemplate(false); else renderPreview();
+        renderSidebar();
+        scheduleRulesCheck();
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (currentThemePreference === 'system') changeTheme('system'); });
+        if (loaded.restored) showToast('✅ 已自动恢复上次编辑内容');
+        appendTerminal('Paper Formatter IDE initialized.', 'success');
+    };
 
-    function insertText(str) {
-        if (!editorInstance) return;
-        editorInstance.insertText(str);
-        appendTerminal(`Inserted: ${str}`, 'system');
-    }
+    function schedulePreview() { if (previewTimer) clearTimeout(previewTimer); previewTimer = setTimeout(renderPreview, 100); }
+    function scheduleRulesCheck() { if (rulesTimer) clearTimeout(rulesTimer); rulesTimer = setTimeout(() => runRulesCheck(false), 500); }
 
-    // Terminal Logic
-    let isTerminalOpen = true;
-    function toggleTerminal() {
-        const term = document.getElementById('terminal-pane');
-        const btn = term.querySelector('button');
-        if (isTerminalOpen) {
-            term.style.height = '32px';
-            btn.innerText = '▲';
-            isTerminalOpen = false;
-        } else {
-            term.style.height = '12rem'; // h-48
-            btn.innerText = '▼';
-            isTerminalOpen = true;
-        }
-    }
+    function toggleEditorMode() { if (!editorInstance) return; const mode = editorInstance.isWysiwygMode?.() ? 'wysiwyg' : 'markdown'; if (mode === 'wysiwyg') { editorInstance.changeMode('markdown'); } else { editorInstance.changeMode('wysiwyg'); } updateModeButton(); scheduleSave(); }
 
-    function appendTerminal(text, type = 'normal') {
-        const out = document.getElementById('terminal-output');
-        const div = document.createElement('div');
-        if (type === 'error') div.className = 'text-red-400';
-        else if (type === 'success') div.className = 'text-green-400';
-        else if (type === 'system') div.className = 'text-yellow-400';
-        else div.className = 'text-gray-300';
-        
-        div.innerText = `[${new Date().toLocaleTimeString()}] ${text}`;
-        out.appendChild(div);
-        out.scrollTop = out.scrollHeight;
-    }
+    function showToast(msg) { const t = document.getElementById('toast'); t.innerText = msg; t.classList.remove('translate-y-20','opacity-0'); setTimeout(() => t.classList.add('translate-y-20','opacity-0'), 3000); }
+
+    function insertText(str) { if (!editorInstance) { showToast('⚠️ 编辑器未就绪'); return; } editorInstance.insertText(str); }
+
+    function toggleTerminal() { const term = document.getElementById('terminal-pane'); const btn = term.querySelector('button'); if (isTerminalOpen) { term.style.height = '32px'; btn.innerText = '▲'; isTerminalOpen = false; } else { term.style.height = '12rem'; btn.innerText = '▼'; isTerminalOpen = true; } }
+    function appendTerminal(text, type = 'normal') { const out = document.getElementById('terminal-output'); const div = document.createElement('div'); const cls = {error:'text-red-400',success:'text-green-400',system:'text-yellow-400'}; div.className = cls[type] || 'text-gray-300'; div.innerText = `[${new Date().toLocaleTimeString()}] ${text}`; out.appendChild(div); out.scrollTop = out.scrollHeight; }
 
     function executeCommand(cmd) {
         if (!cmd.trim()) return;
         const input = document.getElementById('terminal-input');
-        appendTerminal(`> ${cmd}`, 'normal');
-        input.value = '';
-        
-        const args = cmd.trim().split(' ');
-        const mainCmd = args[0].toLowerCase();
-        
-        if (mainCmd === 'clear' || mainCmd === 'cls') {
-            document.getElementById('terminal-output').innerHTML = '';
-        } else if (mainCmd === 'export') {
-            appendTerminal('Executing Word export...', 'system');
-            exportWord();
-        } else if (mainCmd === 'help') {
-            appendTerminal('Available commands: clear, export, help', 'system');
-        } else {
-            appendTerminal(`Command not found: ${mainCmd}`, 'error');
-        }
+        appendTerminal(`> ${cmd}`, 'normal'); input.value = '';
+        const args = cmd.trim().split(' '); const main = args[0].toLowerCase();
+        if (main === 'clear' || main === 'cls') { document.getElementById('terminal-output').innerHTML = ''; }
+        else if (main === 'export') { appendTerminal('Executing Word export...', 'system'); exportWord(); }
+        else if (main === 'refs') { if (!refList.length) { appendTerminal('No references loaded.', 'system'); } else { refList.forEach((r,i) => appendTerminal(`[${i+1}] @${r.key} — ${(r.authors||'').split(/[,;]/)[0]} (${r.year}) "${r.title}"`, 'normal')); } }
+        else if (main === 'check') { const result = runRulesCheck(false); result.issues.forEach(s => appendTerminal(`ERROR: ${s}`, 'error')); result.warnings.forEach(s => appendTerminal(`WARN: ${s}`, 'system')); result.passes.forEach(s => appendTerminal(`OK: ${s}`, 'success')); appendTerminal(`Check done: ${result.issues.length} errors, ${result.warnings.length} warnings.`, 'system'); }
+        else if (main === 'theme') { const t = args[1]; if (['dark','light','system'].includes(t)) { changeTheme(t); appendTerminal(`Theme set to: ${t}`, 'success'); } else appendTerminal('Usage: theme dark|light|system', 'error'); }
+        else if (main === 'save') { saveState(); appendTerminal('State saved.', 'success'); }
+        else if (main === 'help') { appendTerminal('Commands: clear, export, refs, check, theme <dark|light|system>, save, help', 'system'); }
+        else { appendTerminal(`Command not found: ${main}. Type "help".`, 'error'); }
     }
 
-    // Scroll sync logic
-    let isSyncingLeft = false;
-    let isSyncingRight = false;
-    function syncScroll(source) {
-        const left = document.getElementById('markdown-editor');
-        const right = document.getElementById('preview-scroll');
-        
-        if(source === 'editor-pane') {
-            if(isSyncingRight) { isSyncingRight = false; return; }
-            isSyncingLeft = true;
-            const percentage = left.scrollTop / (left.scrollHeight - left.clientHeight);
-            right.scrollTop = percentage * (right.scrollHeight - right.clientHeight);
-        } else {
-            if(isSyncingLeft) { isSyncingLeft = false; return; }
-            isSyncingRight = true;
-            const percentage = right.scrollTop / (right.scrollHeight - right.clientHeight);
-            left.scrollTop = percentage * (left.scrollHeight - left.clientHeight);
-        }
-    }
-
-    function scrollToHeading(titleText) {
+    function scrollToHeading(idx) {
         const paperPage = document.getElementById('paper-page');
         const headings = paperPage.querySelectorAll('h2, h3, h4');
-        for (let h of headings) {
-            if (h.innerText.replace(/<[^>]*>?/gm, '').trim() === titleText.trim()) {
-                const right = document.getElementById('preview-scroll');
-                right.scrollTo({
-                    top: h.offsetTop - 50,
-                    behavior: 'smooth'
-                });
-                break;
-            }
-        }
+        if (headings[idx]) { document.getElementById('preview-scroll').scrollTo({ top: headings[idx].offsetTop - 50, behavior: 'smooth' }); }
     }
 
-    // AI Settings Management
-    function saveAISettings() {
-        localStorage.setItem('paper-ai-endpoint', document.getElementById('ai-endpoint').value);
-        localStorage.setItem('paper-ai-model', document.getElementById('ai-model').value);
-        localStorage.setItem('paper-ai-key', document.getElementById('ai-key').value);
-        document.getElementById('ai-modal').classList.add('hidden');
-        showToast('✅ AI 设置已保存');
+    function saveAISettings() { localStorage.setItem('paper-ai-endpoint', document.getElementById('ai-endpoint').value); localStorage.setItem('paper-ai-model', document.getElementById('ai-model').value); localStorage.setItem('paper-ai-key', document.getElementById('ai-key').value); closeModal('ai-modal'); showToast('✅ AI 设置已保存'); }
+    function loadAISettings() { const ep = localStorage.getItem('paper-ai-endpoint'); const m = localStorage.getItem('paper-ai-model'); const k = localStorage.getItem('paper-ai-key'); if (ep) document.getElementById('ai-endpoint').value = ep; if (m) document.getElementById('ai-model').value = m; if (k) document.getElementById('ai-key').value = k; }
+
+    function applyAIPreset(name) {
+        const preset = AI_PRESETS[name]; if (!preset) return;
+        document.getElementById('ai-endpoint').value = preset.endpoint;
+        document.getElementById('ai-model').value = preset.model;
+        showToast(`✅ 已应用 ${name} 预设，请填写 API Key`);
     }
 
-    function loadAISettings() {
-        const ep = localStorage.getItem('paper-ai-endpoint');
-        const m = localStorage.getItem('paper-ai-model');
-        const k = localStorage.getItem('paper-ai-key');
-        if (ep) document.getElementById('ai-endpoint').value = ep;
-        if (m) document.getElementById('ai-model').value = m;
-        if (k) document.getElementById('ai-key').value = k;
-    }
-
-    // AI Chat API Call
-    let chatMessages = [{"role": "system", "content": "You are Cascade, a helpful academic assistant and editor. You help users write, polish, and format their markdown papers."}];
-    
-    function appendChatMessage(role, content) {
-        const history = document.getElementById('chat-history');
-        const div = document.createElement('div');
-        div.className = 'flex flex-col gap-1';
-        
-        if (role === 'user') {
-            div.innerHTML = `
-                <div class="text-xs text-indigo-400 font-bold self-end">You</div>
-                <div class="bg-indigo-900/40 text-gray-200 p-3 rounded-lg rounded-tr-none border border-indigo-800/50 shadow-sm leading-relaxed self-end whitespace-pre-wrap">${content}</div>
-            `;
-        } else {
-            div.innerHTML = `
-                <div class="text-xs text-gray-500 font-bold">Cascade</div>
-                <div class="bg-[#3c3c3c] text-gray-200 p-3 rounded-lg rounded-tl-none border border-[#444] shadow-sm leading-relaxed whitespace-pre-wrap ai-response-content">${content}</div>
-                <div class="flex gap-2 mt-1">
-                    <button onclick="applyAiToEditor(this)" class="text-[10px] text-gray-400 hover:text-indigo-400 transition bg-[#2d2d2d] px-2 py-0.5 rounded border border-[#444]">应用到编辑器</button>
-                </div>
-            `;
-        }
-        
-        history.appendChild(div);
-        history.scrollTop = history.scrollHeight;
-    }
-
-    async function sendChatMessage() {
-        const input = document.getElementById('chat-input');
-        const msg = input.value.trim();
-        if (!msg) return;
-
+    async function testAIConnection() {
         const key = document.getElementById('ai-key').value;
         const endpoint = document.getElementById('ai-endpoint').value;
         const model = document.getElementById('ai-model').value;
-
-        if (!key) {
-            document.getElementById('ai-modal').classList.remove('hidden');
-            appendTerminal('Error: API Key not configured for AI Chat.', 'error');
-            return showToast('⚠️ 请先配置 API Key');
-        }
-
-        // Add user message to UI and history
-        input.value = '';
-        appendChatMessage('user', msg);
-        appendTerminal(`Sending chat request...`, 'system');
-
-        // Prepare context
-        let contextMsg = msg;
-        let selection = '';
-        
-        if (editorInstance) {
-            const mdContent = editorInstance.getMarkdown();
-            // In WYSIWYG mode or Markdown mode, we currently send the full document for context if we can't easily get the selection
-            // For simplicity, we just send full document by default unless they select something in MD mode
-            // ToastUI doesn't have a simple getSelection() for both modes that returns markdown reliably without writing a custom plugin.
-            
-            contextMsg = `Context (Full document):\n\`\`\`markdown\n${mdContent}\n\`\`\`\n\nTask: ${msg}\n\nPlease only output the modified markdown text directly, without any wrapping markdown blocks or explanations.`;
-        }
-
-        chatMessages.push({"role": "user", "content": contextMsg});
-
-        const btn = document.getElementById('chat-send-btn');
-        btn.disabled = true;
-        btn.classList.add('opacity-50');
-
+        if (!key) { showToast('⚠️ 请先填写 API Key'); return; }
+        const btn = document.getElementById('ai-test-btn');
+        btn.innerText = '测试中...'; btn.disabled = true;
         try {
-            const res = await fetch(endpoint, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${key}`
-                },
-                body: JSON.stringify({
-                    model: model,
-                    messages: chatMessages,
-                    temperature: 0.7
-                })
-            });
+            const start = Date.now();
+            const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` }, body: JSON.stringify({ model, messages: [{role:'user',content:'Hi'}], max_tokens: 1 }) });
+            const elapsed = Date.now() - start;
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            showToast(`✅ 连接成功！延迟 ${elapsed}ms`);
+        } catch (e) { showToast(`❌ 连接失败：${e.message}`); }
+        finally { btn.innerText = '🔌 测试连接'; btn.disabled = false; }
+    }
 
-            if (!res.ok) {
-                throw new Error(`HTTP error! status: ${res.status}`);
-            }
+    let chatMessages = [{"role":"system","content":"You are Cascade, a helpful academic assistant for writing and editing markdown papers. When given a selected text fragment and a task, output ONLY the modified fragment — do not include the rest of the document. Keep the same markdown formatting level. Respond in the same language as the selected text unless told otherwise."}];
+    let lastAiSelectedText = '';
+    let lastAiMode = 'full';
 
-            const data = await res.json();
-            let reply = data.choices[0].message.content.trim();
-            
-            // Clean up possible markdown code block wrappers from LLM
-            if(reply.startsWith('```markdown')) reply = reply.replace('```markdown\n', '');
-            if(reply.startsWith('```')) reply = reply.replace('```\n', '');
-            if(reply.endsWith('```')) reply = reply.slice(0, -3).trim();
+    function getEditorSelectedText() {
+        if (!editorInstance) return '';
+        try {
+            const sel = editorInstance.getSelectedText?.();
+            if (sel && sel.trim()) return sel;
+        } catch(_) {}
+        return '';
+    }
 
-            chatMessages.push({"role": "assistant", "content": reply});
-            appendChatMessage('assistant', reply);
-            appendTerminal('AI request completed.', 'success');
-
-        } catch (e) {
-            console.error(e);
-            appendTerminal(`AI Error: ${e.message}`, 'error');
-            appendChatMessage('assistant', `❌ 请求失败：${e.message}`);
-            // Remove the last user message from history array so they can retry
-            chatMessages.pop();
-        } finally {
-            btn.disabled = false;
-            btn.classList.remove('opacity-50');
+    function updateAiSelectionHint() {
+        const sel = getEditorSelectedText();
+        const hint = document.getElementById('ai-selection-hint');
+        const label = document.getElementById('ai-mode-label');
+        if (sel && sel.trim().length > 0) {
+            lastAiSelectedText = sel;
+            lastAiMode = 'partial';
+            if (hint) { hint.classList.remove('hidden'); document.getElementById('ai-sel-len').textContent = sel.length; }
+            if (label) label.textContent = '局部修改模式 · Enter 发送';
+        } else {
+            lastAiSelectedText = '';
+            lastAiMode = 'full';
+            if (hint) hint.classList.add('hidden');
+            if (label) label.textContent = '全文模式 · Enter 发送';
         }
+    }
+
+    setInterval(updateAiSelectionHint, 600);
+
+    function appendChatMessage(role, content, mode = 'full') {
+        const history = document.getElementById('chat-history');
+        const div = document.createElement('div');
+        div.className = 'flex flex-col gap-1';
+        const safe = escapeHtml(content);
+        if (role === 'user') {
+            const modeTag = mode === 'partial' ? '<span class="text-[9px] bg-indigo-800/40 px-1.5 py-0.5 rounded text-indigo-300 ml-2">局部</span>' : '<span class="text-[9px] bg-gray-700/40 px-1.5 py-0.5 rounded text-gray-400 ml-2">全文</span>';
+            div.innerHTML = `<div class="text-xs text-indigo-400 font-bold self-end">You ${modeTag}</div><div class="bg-indigo-900/40 text-gray-200 p-3 rounded-lg rounded-tr-none border border-indigo-800/50 shadow-sm leading-relaxed self-end whitespace-pre-wrap">${safe}</div>`;
+        } else {
+            const applyLabel = mode === 'partial' ? '替换选中部分' : '替换全文';
+            const applyTitle = mode === 'partial' ? '仅替换你之前选中的文本片段' : '替换编辑器中的全部内容';
+            div.setAttribute('data-ai-mode', mode);
+            div.innerHTML = `<div class="text-xs text-gray-500 font-bold">Cascade</div><div class="bg-[#3c3c3c] text-gray-200 p-3 rounded-lg rounded-tl-none border border-[#444] shadow-sm leading-relaxed whitespace-pre-wrap ai-response-content">${safe}</div><div class="flex gap-2 mt-1 flex-wrap"><button onclick="applyAiToEditor(this)" title="${applyTitle}" class="text-[10px] text-gray-400 hover:text-indigo-400 transition bg-[#2d2d2d] px-2 py-0.5 rounded border border-[#444]">✅ ${applyLabel}</button><button onclick="undoAiApply()" class="undo-ai-btn text-[10px] text-gray-500 hover:text-yellow-400 transition bg-[#2d2d2d] px-2 py-0.5 rounded border border-[#444] hidden">↩ 撤销</button></div>`;
+        }
+        history.appendChild(div); history.scrollTop = history.scrollHeight;
+    }
+
+    async function sendChatMessage() {
+        const input = document.getElementById('chat-input'); const msg = input.value.trim(); if (!msg) return;
+        const key = document.getElementById('ai-key').value;
+        if (!key) { openModal('ai-modal'); return showToast('⚠️ 请先配置 API Key'); }
+
+        const selectedText = lastAiSelectedText;
+        const mode = (selectedText && selectedText.trim().length > 0) ? 'partial' : 'full';
+
+        input.value = '';
+        const userDisplay = mode === 'partial' ? `[选中内容: "${selectedText.length > 80 ? selectedText.slice(0,80)+'...' : selectedText}"]\n\n${msg}` : msg;
+        appendChatMessage('user', userDisplay, mode);
+        appendTerminal(`AI request (${mode} mode)...`, 'system');
+
+        let contextMsg;
+        if (mode === 'partial') {
+            const fullMd = getEditorMarkdown();
+            contextMsg = `The user has selected the following fragment from their markdown document:\n\n---SELECTED TEXT START---\n${selectedText}\n---SELECTED TEXT END---\n\nFull document context (for reference only, do NOT output the full document):\n\`\`\`markdown\n${fullMd}\n\`\`\`\n\nTask: ${msg}\n\nIMPORTANT: Output ONLY the modified version of the SELECTED TEXT. Do not include the rest of the document. Keep the same markdown formatting. Do not wrap in code blocks.`;
+        } else {
+            const fullMd = getEditorMarkdown();
+            contextMsg = `Full document:\n\`\`\`markdown\n${fullMd}\n\`\`\`\n\nTask: ${msg}\n\nOutput the complete modified markdown document. Do not wrap in code blocks.`;
+        }
+
+        chatMessages.push({role:'user',content:contextMsg});
+        const btn = document.getElementById('chat-send-btn'); btn.disabled = true; btn.classList.add('opacity-50');
+        try {
+            const res = await fetch(document.getElementById('ai-endpoint').value, { method:'POST', headers:{'Content-Type':'application/json','Authorization':`Bearer ${key}`}, body: JSON.stringify({model:document.getElementById('ai-model').value,messages:chatMessages,temperature:0.7}) });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json(); let reply = data.choices[0].message.content.trim();
+            if (reply.startsWith('```markdown')) reply = reply.replace('```markdown\n','');
+            if (reply.startsWith('```')) reply = reply.replace('```\n','');
+            if (reply.endsWith('```')) reply = reply.slice(0,-3).trim();
+            chatMessages.push({role:'assistant',content:reply}); appendChatMessage('assistant', reply, mode); appendTerminal('AI request completed.', 'success');
+        } catch (e) { appendTerminal(`AI Error: ${e.message}`, 'error'); appendChatMessage('assistant', `请求失败：${e.message}`, mode); chatMessages.pop(); }
+        finally { btn.disabled = false; btn.classList.remove('opacity-50'); lastAiSelectedText = ''; updateAiSelectionHint(); }
     }
 
     function applyAiToEditor(btnElem) {
-        const content = btnElem.parentElement.previousElementSibling.innerText;
-        
-        if (editorInstance) {
-            editorInstance.setMarkdown(content);
-            document.getElementById('markdown-editor').value = content;
-            appendTerminal('Applied AI response to full document.', 'system');
+        const wrapper = btnElem.closest('[data-ai-mode]');
+        const mode = wrapper?.getAttribute('data-ai-mode') || 'full';
+        const content = wrapper?.querySelector('.ai-response-content')?.innerText || '';
+        if (!content.trim()) { showToast('⚠️ 回复内容为空'); return; }
+
+        previousMarkdownForUndo = getEditorMarkdown();
+
+        if (mode === 'partial') {
+            const fullMd = getEditorMarkdown();
+            const lastSel = chatMessages.filter(m => m.role === 'user').pop()?.content || '';
+            const selMatch = lastSel.match(/---SELECTED TEXT START---\n([\s\S]*?)\n---SELECTED TEXT END---/);
+            const originalFragment = selMatch ? selMatch[1] : '';
+
+            if (originalFragment && fullMd.includes(originalFragment)) {
+                const newMd = fullMd.replace(originalFragment, content);
+                setEditorMarkdown(newMd);
+                renderPreview();
+                showToast('✅ 已替换选中部分');
+            } else {
+                if (!confirm('未能精确定位原文位置，是否替换全文？')) return;
+                setEditorMarkdown(content);
+                renderPreview();
+                showToast('✅ 已替换全文');
+            }
+        } else {
+            if (!confirm('将 AI 回复应用为全文？')) return;
+            setEditorMarkdown(content);
+            renderPreview();
+            showToast('✅ 已替换全文');
         }
-        
-        renderPreview();
-        showToast('✅ 已应用修改');
+        document.querySelectorAll('.undo-ai-btn').forEach(b => b.classList.remove('hidden'));
     }
 
-    // AI API Call (Old version, removed in favor of chat)
-    // removed legacy runAI() and replaceWithAI() ...
+    function undoAiApply() {
+        if (!previousMarkdownForUndo) { showToast('⚠️ 没有可撤销的内容'); return; }
+        setEditorMarkdown(previousMarkdownForUndo); previousMarkdownForUndo = '';
+        renderPreview(); showToast('✅ 已撤销');
+        document.querySelectorAll('.undo-ai-btn').forEach(b => b.classList.add('hidden'));
+    }
 
-    // Markdown & Reference Render
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function closeModalOnBackdrop(event, id) { if (event.target === event.currentTarget) closeModal(id); }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { ['manual-modal','ai-modal'].forEach(id => { const el = document.getElementById(id); if (el && !el.classList.contains('hidden')) closeModal(id); }); } });
+
+    function closeDrawers() { document.body.classList.remove('show-left','show-right'); }
+    function toggleDrawer(side) { if (window.innerWidth > 767) return; const cn = side === 'right' ? 'show-right' : 'show-left'; const opp = side === 'right' ? 'show-left' : 'show-right'; const open = !document.body.classList.contains(cn); document.body.classList.remove(opp); document.body.classList.toggle(cn, open); }
+    function toggleMobilePreview() { if (window.innerWidth > 767) return; document.body.classList.toggle('mobile-show-preview'); closeDrawers(); }
+    window.addEventListener('resize', () => { if (window.innerWidth > 767) { closeDrawers(); document.body.classList.remove('mobile-show-preview'); } });
+
+    function extractFrontmatter(markdown) { let md = String(markdown||''); let fm = null; if (md.startsWith('---')) { const ei = md.indexOf('---',3); if (ei > -1) { try { fm = jsyaml.load(md.substring(3,ei).trim()); md = md.substring(ei+3).trim(); } catch(e){} } } return {frontmatter:fm, body:md}; }
+    function parseUsedCitationKeys(body) { const re = /\[@([\w-]+)\]/g; const keys = []; let m; while ((m = re.exec(body)) !== null) { if (!keys.includes(m[1])) keys.push(m[1]); } return keys; }
+    function getAuthorLabel(ref) { const t = (ref?.authors || '').trim(); if (!t) return 'Anonymous'; return t.split(/[,;]/).map(s=>s.trim()).filter(Boolean)[0] || 'Anonymous'; }
+    function buildYearSuffixMap(usedKeys) { const g = {}; (usedKeys||[]).forEach(k => { const r = refList.find(x=>x.key===k); if (!r) return; const gk = `${getAuthorLabel(r).toLowerCase()}|${String(r.year||'n.d.').toLowerCase()}`; if (!g[gk]) g[gk]=[]; g[gk].push(r.key); }); const sm = {}; Object.values(g).forEach(ks => { if (ks.length<=1) { sm[ks[0]]=''; return; } ks.forEach((k,i) => sm[k]=String.fromCharCode(97+i)); }); return sm; }
+    function getInlineCitationTextByKey(key) { const fmt = document.getElementById('format-selector').value; const ref = refList.find(r=>r.key===key); if (!ref) return `[@${key}]`; const sm = buildYearSuffixMap(lastUsedCitationKeys); const yt = `${ref.year||'n.d.'}${sm[key]||''}`; if (fmt==='cn') { const idx = lastUsedCitationKeys.indexOf(key); return idx>=0 ? `[${idx+1}]` : `[@${key}]`; } if (fmt==='apa') return `(${getAuthorLabel(ref)}, ${yt})`; if (fmt==='mla') return `(${getAuthorLabel(ref)})`; return `[@${key}]`; }
+    function copyInlineCitation(key) { const t = getInlineCitationTextByKey(key); navigator.clipboard.writeText(t).then(() => showToast(`✅ 已复制：${t}`)); }
+
     function renderPreview() {
-        let mdRaw = document.getElementById('markdown-editor').value;
+        let mdRaw = getEditorMarkdown();
+        document.getElementById('markdown-editor').value = mdRaw;
         const format = document.getElementById('format-selector').value;
         const indentEnabled = document.getElementById('indent-toggle').checked;
-        
         const paperPage = document.getElementById('paper-page');
-        if (indentEnabled) paperPage.classList.add('indent-p');
-        else paperPage.classList.remove('indent-p');
+        paperPage.classList.toggle('indent-p', indentEnabled);
 
-        // Extract Frontmatter
-        let frontmatter = null;
-        if (mdRaw.startsWith('---')) {
-            const endIdx = mdRaw.indexOf('---', 3);
-            if (endIdx > -1) {
-                const yamlStr = mdRaw.substring(3, endIdx).trim();
-                try {
-                    frontmatter = jsyaml.load(yamlStr);
-                    mdRaw = mdRaw.substring(endIdx + 3).trim();
-                } catch(e) { console.error("YAML Parse Error", e); }
-            }
-        }
+        const parsed = extractFrontmatter(mdRaw);
+        const frontmatter = parsed.frontmatter;
+        mdRaw = parsed.body;
 
-        // Parse references [@key]
-        const citeRegex = /\[@([\w-]+)\]/g;
-        let match;
-        let usedKeys = [];
-        while ((match = citeRegex.exec(mdRaw)) !== null) {
-            if (!usedKeys.includes(match[1])) usedKeys.push(match[1]);
-        }
+        marked.use(markedFootnote());
+        marked.setOptions({ breaks: true, gfm: true });
+        const tokens = marked.lexer(mdRaw);
+        const headings = tokens.filter(t => t.type === 'heading' && t.depth >= 2 && t.depth <= 4);
 
-        // Format inline citations
+        const usedKeys = parseUsedCitationKeys(mdRaw);
+        const suffixMap = buildYearSuffixMap(usedKeys);
+        lastUsedCitationKeys = [...usedKeys];
+
         let processedMd = mdRaw.replace(/\[@([\w-]+)\]/g, (m, key) => {
             const index = usedKeys.indexOf(key);
             const ref = refList.find(r => r.key === key);
-            if (!ref) return `<span style="color:red">[?${key}]</span>`;
-            
-            if (format === 'cn') {
-                return `<sup>[${index + 1}]</sup>`;
-            } else if (format === 'apa') {
-                const authorLabel = ref.authors.split(/[,;]/)[0].trim();
-                return `(${authorLabel}, ${ref.year})`;
-            } else if (format === 'mla') {
-                const authorLabel = ref.authors.split(/[,;]/)[0].trim();
-                return `(${authorLabel})`;
-            }
+            if (!ref) return `<span style="color:red">[?${escapeHtml(key)}]</span>`;
+            if (format === 'cn') return `<a class="cite-link" onclick="scrollToCiteRef(${index})" title="跳转到参考文献"><sup>[${index+1}]</sup></a>`;
+            const al = getAuthorLabel(ref);
+            const yl = `${ref.year||'n.d.'}${suffixMap[key]||''}`;
+            if (format === 'apa') return `<a class="cite-link" onclick="scrollToCiteRef(${index})" title="跳转到参考文献">(${escapeHtml(al)}, ${escapeHtml(yl)})</a>`;
+            if (format === 'mla') return `<a class="cite-link" onclick="scrollToCiteRef(${index})" title="跳转到参考文献">(${escapeHtml(al)})</a>`;
             return m;
         });
 
-        // Set up Marked options for footnotes etc
-        marked.use(markedFootnote());
-        marked.setOptions({
-            breaks: true,
-            gfm: true
-        });
-
         let html = '';
-        
-        // Build Cover/Metadata Block
         if (frontmatter) {
             html += `<div class="paper-meta">`;
-            if (frontmatter.title) html += `<h1>${frontmatter.title}</h1>`;
-            if (frontmatter.author) html += `<div class="paper-author">${frontmatter.author}</div>`;
-            if (frontmatter.school) html += `<div class="paper-school">${frontmatter.school}</div>`;
-            if (frontmatter.abstract) {
-                html += `<div class="paper-abstract"><strong>${format === 'cn' ? '摘要' : 'Abstract'}: </strong>${frontmatter.abstract}</div>`;
-            }
-            if (frontmatter.keywords) {
-                let kw = Array.isArray(frontmatter.keywords) ? frontmatter.keywords.join('；') : frontmatter.keywords;
-                html += `<div class="paper-abstract"><strong>${format === 'cn' ? '关键词' : 'Keywords'}: </strong>${kw}</div>`;
-            }
+            if (frontmatter.title) html += `<h1>${escapeHtml(frontmatter.title)}</h1>`;
+            if (frontmatter.author) html += `<div class="paper-author">${escapeHtml(frontmatter.author)}</div>`;
+            if (frontmatter.school) html += `<div class="paper-school">${escapeHtml(frontmatter.school)}</div>`;
+            if (frontmatter.abstract) html += `<div class="paper-abstract"><strong>${format==='cn'?'摘要':'Abstract'}: </strong>${escapeHtml(frontmatter.abstract)}</div>`;
+            if (frontmatter.keywords) { let kw = Array.isArray(frontmatter.keywords) ? frontmatter.keywords.map(escapeHtml).join('；') : escapeHtml(frontmatter.keywords); html += `<div class="paper-abstract"><strong>${format==='cn'?'关键词':'Keywords'}: </strong>${kw}</div>`; }
             html += `</div>`;
         }
+        html += marked.parser(tokens);
 
-        // Render Markdown body
-        html += marked.parse(processedMd);
-
-        // Extract TOC
-        let tocHtml = '';
-        const tokens = marked.lexer(processedMd);
-        const headings = tokens.filter(t => t.type === 'heading' && t.depth >= 2 && t.depth <= 4);
-        
-        if (headings.length > 0) {
-            headings.forEach(h => {
-                const titleText = h.text.replace(/<[^>]*>?/gm, ''); // remove html tags like formulas
-                tocHtml += `<a onclick="scrollToHeading('${titleText}')" class="toc-item toc-level-${h.depth}" title="${titleText}">${titleText}</a>`;
+        if (usedKeys.length > 0) {
+            html += `<h2 class="mt-8 mb-4 border-b border-gray-200 pb-2 text-xl font-bold">${format==='cn'?'参考文献':'References'}</h2><div class="text-sm leading-relaxed mt-4">`;
+            let refsToShow = usedKeys.map(k => refList.find(r => r.key === k)).filter(Boolean);
+            if (format !== 'cn') refsToShow = [...refsToShow].sort((a,b) => (a.authors||'').localeCompare(b.authors||''));
+            refsToShow.forEach((ref, i) => {
+                const suffix = suffixMap[ref.key] || '';
+                const text = generateRefStr(ref, format, suffix);
+                if (format === 'cn') html += `<div class="ref-item" id="cite-ref-${i}"><span class="ref-num">[${i+1}]</span><span>${text}</span></div>`;
+                else html += `<div class="ref-item indent" id="cite-ref-${i}">${text}</div>`;
             });
-        } else {
-            tocHtml = `<div class="text-xs text-gray-400 py-1">暂无标题</div>`;
+            html += `</div>`;
         }
+        paperPage.innerHTML = html;
+
+        if (window.renderMathInElement) { renderMathInElement(paperPage, { delimiters: [{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}], throwOnError: false }); }
+
+        let tocHtml = '';
+        if (headings.length > 0) {
+            headings.forEach((h, i) => {
+                const t = h.text.replace(/<[^>]*>?/gm, '');
+                tocHtml += `<a onclick="scrollToHeading(${i})" class="toc-item toc-level-${h.depth}" title="${escapeHtml(t)}">${escapeHtml(t)}</a>`;
+            });
+        } else { tocHtml = `<div class="text-xs text-gray-400 py-1">暂无标题</div>`; }
         document.getElementById('toc-list').innerHTML = tocHtml;
 
-        // Generate References Section
-        if (usedKeys.length > 0) {
-            html += `<h2 class="mt-8 mb-4 border-b border-gray-200 pb-2 text-xl font-bold">${format === 'cn' ? '参考文献' : 'References'}</h2>`;
-            html += `<div class="text-sm leading-relaxed mt-4">`;
-            
-            let refsToShow = [];
-            if (format === 'cn') {
-                refsToShow = usedKeys.map(k => refList.find(r => r.key === k)).filter(Boolean);
-            } else {
-                // APA/MLA typically alphabetical
-                refsToShow = usedKeys.map(k => refList.find(r => r.key === k)).filter(Boolean)
-                            .sort((a,b) => a.authors.localeCompare(b.authors));
-            }
-
-            refsToShow.forEach((ref, i) => {
-                let text = generateRefStr(ref, format);
-                if (format === 'cn') {
-                    html += `<div class="ref-item"><span class="ref-num">[${i + 1}]</span><span>${text}</span></div>`;
-                } else {
-                    html += `<div class="ref-item indent">${text}</div>`;
-                }
-            });
-            html += `</div>`;
-        }
-
-        paperPage.innerHTML = html;
-        
-        // Render Math equations via KaTeX
-        if(window.renderMathInElement) {
-            renderMathInElement(paperPage, {
-              delimiters: [
-                  {left: '$$', right: '$$', display: true},
-                  {left: '$', right: '$', display: false}
-              ],
-              throwOnError: false
-            });
-        }
-
-        saveState();
+        renderSidebar();
+        scheduleRulesCheck();
+        scheduleSave();
     }
 
-    function generateRefStr(ref, format) {
-        let a = ref.authors.trim();
-        if (a.endsWith('.')) a = a.slice(0, -1); // 避免与后面的点重复
-        const y = ref.year || 'n.d.';
-        const t = ref.title;
-        const j = ref.journal;
-        const v = ref.volume;
-        const n = ref.issue;
-        const p = ref.pages;
+    function scrollToCiteRef(index) { const el = document.getElementById('cite-ref-' + index); if (el) { document.getElementById('preview-scroll').scrollTo({ top: el.offsetTop - 50, behavior: 'smooth' }); el.style.background = '#fef9c3'; setTimeout(() => el.style.background = '', 1500); } }
 
-        if (format === 'cn') {
-            return `${a}. ${t}[J]. ${j||'出版物'}, ${y}${v ? ', '+v : ''}${n ? '('+n+')' : ''}${p ? ': '+p : ''}.`;
-        } else if (format === 'apa') {
-            return `${a} (${y}). ${t}. <i>${j||'Publication'}</i>${v ? ', <i>'+v+'</i>' : ''}${n ? '('+n+')' : ''}${p ? ', '+p : ''}. ${ref.doi ? 'https://doi.org/'+ref.doi : ''}`;
-        } else if (format === 'mla') {
-            return `${a}. "${t}." <i>${j||'Publication'}</i>${v ? ', vol. '+v : ''}${n ? ', no. '+n : ''}, ${y}${p ? ', pp. '+p : ''}.`;
-        }
+    function generateRefStr(ref, format, yearSuffix = '') {
+        let a = (ref.authors || 'Unknown').trim(); if (a.endsWith('.')) a = a.slice(0,-1);
+        const y = `${ref.year||'n.d.'}${yearSuffix||''}`; const t = ref.title||''; const j = ref.journal||''; const v = ref.volume; const n = ref.issue; const p = ref.pages;
+        if (format === 'cn') return `${a}. ${t}[J]. ${j||'出版物'}, ${y}${v?', '+v:''}${n?'('+n+')':''}${p?': '+p:''}.`;
+        if (format === 'apa') return `${a} (${y}). ${t}. <i>${j||'Publication'}</i>${v?', <i>'+v+'</i>':''}${n?'('+n+')':''}${p?', '+p:''}. ${ref.doi?'https://doi.org/'+ref.doi:''}`;
+        if (format === 'mla') return `${a}. "${t}." <i>${j||'Publication'}</i>${v?', vol. '+v:''}${n?', no. '+n:''}, ${y}${p?', pp. '+p:''}.`;
+        return `${a}. ${t}. ${y}.`;
     }
 
-    // Sidebar Render
     function renderSidebar() {
         document.getElementById('ref-count').innerText = refList.length;
         const list = document.getElementById('ref-list');
-        if (refList.length === 0) {
-            list.innerHTML = `<div class="text-xs text-gray-400 text-center py-4">暂无文献，通过上方搜索添加</div>`;
-            return;
-        }
-
+        if (!refList.length) { list.innerHTML = `<div class="text-xs text-gray-400 text-center py-4">暂无文献，通过上方添加</div>`; return; }
+        const isDark = currentEffectiveTheme === 'dark';
+        const cardClass = isDark ? 'ref-card-dark' : '';
         list.innerHTML = refList.map((ref, idx) => `
-            <div class="p-3 bg-white border border-gray-200 rounded-lg shadow-sm hover:border-blue-300 transition group relative">
-                <div class="text-[13px] text-gray-800 font-semibold mb-1 leading-snug line-clamp-2">${ref.title}</div>
-                <div class="text-xs text-gray-500 mb-2 truncate">${ref.authors} (${ref.year})</div>
-                <div class="flex justify-between items-center mt-2 border-t border-gray-50 pt-2">
+            <div class="p-3 ${isDark ? 'bg-[#2d2d2d] border-[#444]' : 'bg-white border-gray-200'} border rounded-lg shadow-sm hover:border-blue-300 transition relative ${cardClass}">
+                <div class="text-[13px] ${isDark?'text-gray-100':'text-gray-800'} font-semibold mb-1 leading-snug line-clamp-2">${escapeHtml(ref.title)}</div>
+                <div class="text-xs ${isDark?'text-gray-400':'text-gray-500'} mb-2 truncate">${escapeHtml(ref.authors||'')} (${escapeHtml(ref.year||'')})</div>
+                <div class="flex items-center gap-2 mt-2 border-t ${isDark?'border-[#444]':'border-gray-50'} pt-2">
                     <code class="text-[10px] bg-blue-50 border border-blue-100 text-blue-700 px-1.5 py-0.5 rounded cursor-copy" title="点击复制 Citation Key" onclick="navigator.clipboard.writeText('[@${ref.key}]'); showToast('已复制引注代码')">[@${ref.key}]</code>
-                    <div class="flex gap-2">
-                        <button onclick="deleteRef(${idx})" class="text-[11px] text-red-500 opacity-0 group-hover:opacity-100 transition hover:underline">删除</button>
-                        <button onclick="insertCite('[@${ref.key}]')" class="text-[11px] bg-blue-600 text-white px-2 py-1 rounded shadow-sm opacity-0 group-hover:opacity-100 transition hover:bg-blue-700">插入正文</button>
-                    </div>
+                    <span class="inline-cite-chip" title="当前格式行内引用">${escapeHtml(getInlineCitationTextByKey(ref.key))}</span>
+                </div>
+                <div class="flex gap-2 mt-2">
+                    <button onclick="insertCite('[@${ref.key}]')" class="text-[11px] bg-blue-600 text-white px-2 py-1 rounded shadow-sm transition hover:bg-blue-700">插入</button>
+                    <button onclick="copyInlineCitation('${ref.key}')" class="text-[11px] bg-slate-700 text-white px-2 py-1 rounded shadow-sm transition hover:bg-slate-800">复制行内</button>
+                    <button onclick="deleteRef(${idx})" class="text-[11px] text-red-500 transition hover:underline ml-auto">删除</button>
                 </div>
             </div>
         `).reverse().join('');
     }
 
-    function insertCite(str) {
-        const ed = document.getElementById('markdown-editor');
-        const start = ed.selectionStart;
-        const end = ed.selectionEnd;
-        const text = ed.value;
-        ed.value = text.substring(0, start) + str + text.substring(end);
-        ed.selectionStart = ed.selectionEnd = start + str.length;
-        ed.focus();
-        renderPreview();
-        showToast('✅ 成功插入引注');
+    function insertCite(str) { if (editorInstance) { editorInstance.insertText(str); document.getElementById('markdown-editor').value = editorInstance.getMarkdown(); } schedulePreview(); showToast('✅ 已插入引注'); closeDrawers(); }
+    function deleteRef(idx) { const actualIdx = refList.length - 1 - idx; refList.splice(actualIdx, 1); renderSidebar(); schedulePreview(); scheduleSave(); }
+
+    function normalizeDoi(raw) { return String(raw||'').trim().replace(/^https?:\/\/(dx\.)?doi\.org\//i,'').replace(/^doi:\s*/i,'').trim(); }
+    function splitDoiBatch(rawText) { return Array.from(new Set(String(rawText||'').split(/[\n,\s，；;]+/).map(normalizeDoi).filter(Boolean))); }
+    function normalizeTitleKey(title) { return String(title||'').toLowerCase().replace(/[^\u4e00-\u9fa5a-z0-9]/g,''); }
+    function isDuplicateRef(c) { if (!c) return false; const d = normalizeDoi(c.doi); if (d && refList.some(r => normalizeDoi(r.doi) === d)) return true; const tk = normalizeTitleKey(c.title); const y = String(c.year||'').trim(); return refList.some(r => normalizeTitleKey(r.title)===tk && String(r.year||'').trim()===y); }
+    function generateUniqueRefKey(base, year) { const kb = (base||'ref').toLowerCase().replace(/[^a-z]/g,'')||'ref'; let key = `${kb}${year||''}`; let c = 1; while (refList.some(r=>r.key===key)) { key = `${kb}${year||''}${String.fromCharCode(96+c)}`; c++; } return key; }
+
+    async function fetchRefByDoi(doi) {
+        const res = await fetch(`https://api.crossref.org/works/${encodeURIComponent(doi)}`); if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json(); const m = data.message||{};
+        const authors = m.author ? m.author.map(a=>`${a.family||''}${a.given?`, ${a.given[0]}.`:''}`.trim()).filter(Boolean).join('; ') : 'Unknown';
+        return { key: generateUniqueRefKey(m.author?.[0]?.family||'ref', String(m.issued?.['date-parts']?.[0]?.[0]||'n.d.')), doi, title: m.title?m.title[0]:'Untitled', authors, year: String(m.issued?.['date-parts']?.[0]?.[0]||'n.d.'), journal: m['container-title']?m['container-title'][0]:'', volume: m.volume||'', issue: m.issue||'', pages: m.page||'' };
     }
 
-    function deleteRef(idx) {
-        // reverse order mapped in UI, so we need to adjust index
-        const actualIdx = refList.length - 1 - idx;
-        refList.splice(actualIdx, 1);
-        renderSidebar();
-        renderPreview();
-        saveState();
-    }
-
-    // DOI Fetch
     async function addRefByDoi() {
-        const input = document.getElementById('doi-input');
-        const doi = input.value.trim().replace(/^https?:\/\/(dx\.)?doi\.org\//i, '').replace(/^doi:\s*/i, '');
-        if (!doi) return showToast('⚠️ 请输入有效的 DOI');
-        
-        const btn = document.getElementById('doi-btn');
-        btn.innerText = '拉取中';
-        btn.disabled = true;
-
-        try {
-            const res = await fetch(`https://api.crossref.org/works/${encodeURIComponent(doi)}`);
-            if (!res.ok) throw new Error('Network error');
-            const data = await res.json();
-            const m = data.message;
-            
-            const authors = m.author ? m.author.map(a => `${a.family}, ${a.given ? a.given[0]+'.' : ''}`).join('; ') : 'Unknown';
-            const year = m.issued?.['date-parts']?.[0]?.[0] || 'n.d.';
-            const title = m.title ? m.title[0] : 'Untitled';
-            const journal = m['container-title'] ? m['container-title'][0] : '';
-            
-            let keyBase = m.author ? m.author[0].family.toLowerCase().replace(/[^a-z]/g,'') : 'ref';
-            let key = `${keyBase}${year}`;
-            let counter = 1;
-            while (refList.some(r => r.key === key)) {
-                key = `${keyBase}${year}${String.fromCharCode(96 + counter)}`;
-                counter++;
-            }
-
-            refList.push({
-                key, doi, title, authors, year, journal, 
-                volume: m.volume||'', issue: m.issue||'', pages: m.page||''
-            });
-
-            input.value = '';
-            showToast('✅ 文献拉取成功');
-            saveState();
-            renderSidebar();
-            renderPreview();
-        } catch (e) {
-            showToast('❌ 拉取失败，请检查 DOI 是否正确。');
-        } finally {
-            btn.innerText = '添加';
-            btn.disabled = false;
-        }
+        const input = document.getElementById('doi-input'); const doiList = splitDoiBatch(input.value); if (!doiList.length) return showToast('⚠️ 请输入 DOI');
+        const btn = document.getElementById('doi-btn'); btn.innerText = '拉取中'; btn.disabled = true;
+        let success=0, duplicate=0, failed=0;
+        try { for (const doi of doiList) { if (!DOI_PATTERN.test(doi)) { failed++; continue; } try { const ref = await fetchRefByDoi(doi); if (isDuplicateRef(ref)) { duplicate++; continue; } refList.push(ref); success++; } catch(_) { failed++; } } input.value=''; renderSidebar(); schedulePreview(); scheduleSave(); showToast(`✅ 完成：新增${success}，重复${duplicate}，失败${failed}`); }
+        finally { btn.innerText = '添加'; btn.disabled = false; }
     }
 
-    // Manual Add
     function saveManualRef() {
-        const a = document.getElementById('man-author').value;
-        const y = document.getElementById('man-year').value;
-        const t = document.getElementById('man-title').value;
-        const j = document.getElementById('man-journal').value;
-
-        if(!a || !t) return alert('作者和标题不能为空');
-
-        let keyBase = a.split(',')[0].toLowerCase().replace(/[^a-z]/g,'') || 'ref';
-        let key = `${keyBase}${y}`;
-        let counter = 1;
-        while (refList.some(r => r.key === key)) {
-            key = `${keyBase}${y}${String.fromCharCode(96 + counter)}`;
-            counter++;
-        }
-
-        refList.push({ key, authors: a, year: y, title: t, journal: j, volume: '', issue: '', pages: '', doi: '' });
-        document.getElementById('manual-modal').classList.add('hidden');
-        
-        // Clear fields
-        document.getElementById('man-author').value = '';
-        document.getElementById('man-year').value = '';
-        document.getElementById('man-title').value = '';
-        document.getElementById('man-journal').value = '';
-
-        showToast('✅ 手动添加成功');
-        saveState();
-        renderSidebar();
-        renderPreview();
+        const a = document.getElementById('man-author').value.trim(); const y = document.getElementById('man-year').value.trim(); const t = document.getElementById('man-title').value.trim(); const j = document.getElementById('man-journal').value.trim();
+        if (!a || !t) { showToast('⚠️ 作者和标题不能为空'); return; }
+        const candidate = { key: generateUniqueRefKey(a.split(',')[0]||'ref', y), authors: a, year: y||'n.d.', title: t, journal: j, volume:'', issue:'', pages:'', doi:'' };
+        if (isDuplicateRef(candidate)) { showToast('⚠️ 疑似重复文献'); return; }
+        refList.push(candidate); closeModal('manual-modal');
+        ['man-author','man-year','man-title','man-journal'].forEach(id => document.getElementById(id).value = '');
+        showToast('✅ 添加成功'); scheduleSave(); renderSidebar(); schedulePreview();
     }
 
-    // Export Word
+    function parseBibtex(text) {
+        const entries = []; const re = /@(\w+)\s*\{([^,]*),([^@]*)\}/g; let m;
+        while ((m = re.exec(text)) !== null) {
+            const fields = {}; const body = m[3];
+            body.replace(/(\w+)\s*=\s*[{"]([^}"]*)[}"]/g, (_, k, v) => { fields[k.toLowerCase()] = v.trim(); });
+            const authors = (fields.author || '').replace(/\s+and\s+/gi, '; ');
+            entries.push({ key: generateUniqueRefKey((authors.split(/[,;]/)[0]||'ref'), fields.year||''), authors: authors||'Unknown', year: fields.year||'n.d.', title: fields.title||'Untitled', journal: fields.journal||fields.booktitle||'', volume: fields.volume||'', issue: fields.number||'', pages: fields.pages||'', doi: fields.doi||'' });
+        }
+        return entries;
+    }
+    function triggerImportBibtex() { document.getElementById('bibtex-import-file').click(); }
+    function importBibtexFile(event) {
+        const file = event.target.files?.[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => { const entries = parseBibtex(String(reader.result||'')); let added=0, dup=0; entries.forEach(e => { if (isDuplicateRef(e)) { dup++; } else { refList.push(e); added++; } }); renderSidebar(); schedulePreview(); scheduleSave(); showToast(`✅ BibTeX 导入：新增${added}，重复${dup}`); event.target.value=''; };
+        reader.readAsText(file);
+    }
+
     function exportWord() {
-        const header = `<!DOCTYPE html><html><head><meta charset='utf-8'><title>Paper</title>
-        <style>
-            body { font-family: 'SimSun', 'Times New Roman', serif; font-size: 12pt; } 
-            h1 { text-align: center; font-size: 18pt; font-weight: bold; margin-bottom: 20pt; } 
-            h2 { font-size: 14pt; font-weight: bold; margin-top: 18pt; margin-bottom: 10pt; border-bottom: 1px solid #ccc; padding-bottom: 4pt; } 
-            h3 { font-size: 12pt; font-weight: bold; margin-top: 12pt; margin-bottom: 8pt; }
-            p { text-indent: 2em; line-height: 1.5; margin-bottom: 10pt; text-align: justify; }
-            .paper-meta { text-align: center; margin-bottom: 30pt; }
-            .paper-author { font-size: 14pt; margin-bottom: 5pt; }
-            .paper-school { font-size: 11pt; color: #555; margin-bottom: 20pt; }
-            .paper-abstract { text-align: justify; font-size: 11pt; line-height: 1.5; margin-bottom: 10pt; padding: 0 20pt; }
-            .ref-item { font-size: 11pt; line-height: 1.5; margin-bottom: 5pt; }
-            .indent { padding-left: 20pt; text-indent: -20pt; }
-            hr { page-break-after: always; break-after: page; border: 0; }
-        </style>
-        </head><body>`;
-        const footer = "</body></html>";
-        let content = document.getElementById('paper-page').innerHTML;
-        
-        // Ensure hr tags trigger actual Word page breaks via CSS class if needed by html-docx
-        content = content.replace(/<hr[^>]*>/gi, '<br clear="all" style="page-break-before:always" />');
-
-        const html = header + content + footer;
-        
-        try {
-            const converted = htmlDocx.asBlob(html, { orientation: 'portrait', margins: { top: 1440, right: 1440, bottom: 1440, left: 1440 } });
-            const url = URL.createObjectURL(converted);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = 'paper_export.docx';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-            showToast('✅ Word 导出成功');
-        } catch(e) {
-            console.error('Export Error:', e);
-            // Fallback for htmlDocx error
-            const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = 'paper_export.doc';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-            showToast('⚠️ 使用备用方式导出，请在 Word 中以“网页视图”或允许转换打开');
-        }
+        const header = `<!DOCTYPE html><html><head><meta charset='utf-8'><title>Paper</title><style>@page{size:A4;margin:2.54cm}body{font-family:'SimSun','Times New Roman',serif;font-size:12pt;line-height:1.75}h1{text-align:center;font-size:18pt;font-weight:bold;margin:0 0 20pt;line-height:1.5}h2{font-size:15pt;font-weight:bold;margin:20pt 0 10pt;border-bottom:1px solid #ccc;padding-bottom:4pt}h3{font-size:13pt;font-weight:bold;margin:14pt 0 8pt}h4{font-size:12pt;font-weight:bold;margin:10pt 0 6pt}p{text-indent:2em;line-height:1.75;margin:0 0 10pt;text-align:justify}.paper-meta{text-align:center;margin-bottom:30pt}.paper-author{font-size:14pt;margin-bottom:5pt}.paper-school{font-size:11pt;color:#555;margin-bottom:20pt}.paper-abstract{text-align:justify;font-size:11pt;line-height:1.5;margin-bottom:10pt;padding:0 20pt}.ref-item{font-size:11pt;line-height:1.6;margin-bottom:5pt}.indent{padding-left:22pt;text-indent:-22pt}hr{page-break-after:always;break-after:page;border:0}</style></head><body>`;
+        let content = document.getElementById('paper-page').innerHTML.replace(/<hr[^>]*>/gi,'<br clear="all" style="page-break-before:always"/>');
+        const html = header + content + '</body></html>';
+        try { const blob = htmlDocx.asBlob(html, {orientation:'portrait',margins:{top:1440,right:1440,bottom:1440,left:1440}}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download=`paper_${new Date().toISOString().slice(0,10)}.docx`; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); showToast('✅ Word 导出成功'); }
+        catch(e) { const blob = new Blob(['\ufeff',html],{type:'application/msword'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download='paper_export.doc'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); showToast('⚠️ 使用备用方式导出'); }
     }
 
-    // State Management
-    function saveState() {
-        localStorage.setItem('paper-formatter-v2-md', document.getElementById('markdown-editor').value);
-        localStorage.setItem('paper-formatter-v2-refs', JSON.stringify(refList));
-        localStorage.setItem('paper-formatter-v2-format', document.getElementById('format-selector').value);
+    function exportStateJSON() { try { const state = { md:getEditorMarkdown(), refs:refList, format:document.getElementById('format-selector').value, indent:document.getElementById('indent-toggle').checked, theme:currentThemePreference, editorMode:editorInstance?.isMarkdownMode?.()?'markdown':'wysiwyg' }; const blob = new Blob([JSON.stringify(state,null,2)],{type:'application/json'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download=`paper_backup_${new Date().toISOString().slice(0,10)}.json`; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); showToast('✅ JSON 导出成功'); } catch(_) { showToast('❌ 导出失败'); } }
+    function triggerImportJSON() { document.getElementById('state-import-file').click(); }
+    function importStateJSON(event) { const file = event.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { const state = normalizeLoadedState(JSON.parse(String(reader.result||'{}'))); applyTheme(state.theme||'dark',false); refList=state.refs||[]; document.getElementById('format-selector').value=state.format||'cn'; document.getElementById('indent-toggle').checked=state.indent!==false; initEditor(state.md||'',state.editorMode||'wysiwyg'); renderSidebar(); renderPreview(); saveState(); showToast('✅ JSON 导入成功'); } catch(_) { showToast('❌ 导入失败'); } finally { event.target.value=''; } }; reader.readAsText(file); }
+
+    function runRulesCheck(showFeedback = false) {
+        const panel = document.getElementById('rules-panel');
+        const issues=[], warnings=[], passes=[];
+        const rawMd = getEditorMarkdown(); const parsed = extractFrontmatter(rawMd); const fm = parsed.frontmatter||{}; const body = parsed.body||'';
+        if (!fm.title) issues.push('缺少标题 (title)'); else passes.push('标题已填写');
+        if (!fm.author) issues.push('缺少作者 (author)'); else passes.push('作者已填写');
+        const absText = String(fm.abstract||'').trim();
+        if (!absText) warnings.push('建议填写摘要');
+        else { const len = absText.replace(/\s/g,'').length; if (len > 300) warnings.push(`摘要 ${len} 字，建议不超过 300`); else passes.push(`摘要 ${len} 字`);
+            const absLower = absText.toLowerCase();
+            const hasGoal = /目的|目标|旨在|purpose|aim|objective/i.test(absLower);
+            const hasMethod = /方法|采用|运用|method|approach|using/i.test(absLower);
+            const hasResult = /结果|发现|表明|result|finding|show/i.test(absLower);
+            const hasConclusion = /结论|建议|启示|conclusion|implication|suggest/i.test(absLower);
+            const missing = []; if (!hasGoal) missing.push('研究目的'); if (!hasMethod) missing.push('研究方法'); if (!hasResult) missing.push('主要发现'); if (!hasConclusion) missing.push('结论');
+            if (missing.length) warnings.push(`摘要可能缺少：${missing.join('、')}`);
+            else passes.push('摘要四要素完整');
+        }
+        let kws = []; if (Array.isArray(fm.keywords)) kws=fm.keywords.filter(Boolean); else if (typeof fm.keywords==='string') kws=fm.keywords.split(/[;,；，、]/).map(s=>s.trim()).filter(Boolean);
+        if (!kws.length) warnings.push('建议填写关键词'); else if (kws.length>5) warnings.push(`关键词 ${kws.length} 个，建议 3-5`); else passes.push(`关键词 ${kws.length} 个`);
+        const usedKeys = parseUsedCitationKeys(body); const unresolved = usedKeys.filter(k => !refList.some(r=>r.key===k));
+        if (unresolved.length) issues.push(`未匹配引注：${unresolved.join(', ')}`); else if (usedKeys.length) passes.push(`引注正常（${usedKeys.length} 条）`);
+        const badDoi = refList.filter(r=>r.doi && !DOI_PATTERN.test(normalizeDoi(r.doi))); if (badDoi.length) warnings.push(`${badDoi.length} 条 DOI 格式可疑`); else if (refList.some(r=>r.doi)) passes.push('DOI 格式通过');
+        const badYear = refList.filter(r=>r.year && !/^\d{4}$|^n\.d\.?$/i.test(String(r.year).trim())); if (badYear.length) warnings.push(`${badYear.length} 条年份格式可疑`);
+        if (panel) { if (!issues.length && !warnings.length && !passes.length) { panel.innerHTML = `<div class="text-xs text-gray-500 py-1">等待检查...</div>`; } else { panel.innerHTML = [...issues.map(s=>`<div class="rules-item error">✕ ${escapeHtml(s)}</div>`),...warnings.map(s=>`<div class="rules-item warn">! ${escapeHtml(s)}</div>`),...passes.slice(0,5).map(s=>`<div class="rules-item pass">✓ ${escapeHtml(s)}</div>`)].join(''); } }
+        if (showFeedback) { if (issues.length) showToast(`⚠️ ${issues.length} 项错误，${warnings.length} 项提醒`); else showToast(`✅ 检查通过，提醒 ${warnings.length}`); }
+        return { issues, warnings, passes };
     }
 
-    function loadState() {
-        const md = localStorage.getItem('paper-formatter-v2-md');
-        const refs = localStorage.getItem('paper-formatter-v2-refs');
-        const format = localStorage.getItem('paper-formatter-v2-format');
-        
-        if (md) document.getElementById('markdown-editor').value = md;
-        if (refs) {
-            try { refList = JSON.parse(refs); } catch(e){}
-        }
-        if (format) document.getElementById('format-selector').value = format;
-    }
-
-    // Template
-    function loadTemplate() {
-        if(refList.length === 0) {
-            refList.push({ key: 'vaswani2017', authors: 'Vaswani, A.; Shazeer, N.', year: '2017', title: 'Attention is all you need', journal: 'Advances in neural information processing systems', volume: '30', issue: '', pages: '', doi: '' });
-            refList.push({ key: 'smith2023', authors: 'Smith, J.', year: '2023', title: 'Next-gen Academic Writing', journal: 'Journal of Software', volume: '12', issue: '4', pages: '1-10', doi: '10.1000/xyz' });
-            renderSidebar();
-        }
-        document.getElementById('markdown-editor').value = `---
+    function loadTemplate(showHint = true) {
+        const templateRefs = [
+            { key: 'vaswani2017', authors: 'Vaswani, A.; Shazeer, N.', year: '2017', title: 'Attention is all you need', journal: 'Advances in neural information processing systems', volume: '30', issue: '', pages: '', doi: '' },
+            { key: 'smith2023', authors: 'Smith, J.', year: '2023', title: 'Next-gen Academic Writing', journal: 'Journal of Software', volume: '12', issue: '4', pages: '1-10', doi: '10.1000/xyz' }
+        ];
+        templateRefs.forEach(tr => { if (!refList.some(r => r.key === tr.key)) refList.push(tr); });
+        renderSidebar();
+        setEditorMarkdown(`---
 title: 基于大语言模型的智能排版系统研究
 author: 张三，李四
 school: 华盛大学计算机学院
@@ -1002,9 +917,9 @@ $$
 
 ## 2. 系统设计与实现
 本系统采用完全基于浏览器的架构，利用 Markdown 解析引擎，实现了实时预览与毫秒级更新 [@smith2023]。
-`;
-        renderPreview();
-        showToast('✅ 已载入高级示例模板');
+`);
+        renderPreview(); saveState();
+        if (showHint) showToast('✅ 已载入示例模板');
     }
 </script>
 </body>
